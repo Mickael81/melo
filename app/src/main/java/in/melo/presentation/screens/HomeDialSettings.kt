@@ -191,8 +191,8 @@ internal fun HomeDialSettingsSheet(
                 ) { _, item, _ ->
                     key(item.id) {
                         ReorderableItem {
-                            Surface(
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            `in`.melo.presentation.components.MeloCard(
+                                color = `in`.melo.presentation.components.pageCardColor(MaterialTheme.colorScheme.surfaceContainerHigh),
                                 shape = MeloLayout.PanelShape,
                             ) {
                                 Row(

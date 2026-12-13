@@ -1430,7 +1430,7 @@ private fun PinsReorderSheet(pins: List<Music>, ui: PlayerViewModel, model: Melo
         ) { _, item, _ ->
             key(item.id) {
             ReorderableItem {
-                Surface(
+                `in`.melo.presentation.components.MeloCard(
                     color = `in`.melo.presentation.components.pageCardColor(MaterialTheme.colorScheme.surfaceContainerHigh),
                     shape = MeloLayout.PanelShape,
                 ) {

@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import `in`.melo.presentation.components.meloPanel
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
@@ -192,10 +193,11 @@ fun LibrarySortBottomSheet(
 
                     Surface(
                         //shape = MaterialTheme.shapes.extraLarge,
-                        color = containerColor,
+                        color = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 0.dp)
+                            .meloPanel(RoundedCornerShape(8.dp), containerColor)
                             .clip(
                                 shape = RoundedCornerShape(
                                     topStart = 8.dp,
@@ -484,9 +486,10 @@ fun PlaylistSortBottomSheet(
                 options.forEach { (option, label) ->
                     val isSelected = option == selected
                     Surface(
-                        color = if (isSelected) MaterialTheme.colorScheme.selectedFill else MaterialTheme.colorScheme.controlFill,
+                        color = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .meloPanel(MeloLayout.ArtworkShape, if (isSelected) MaterialTheme.colorScheme.selectedFill else MaterialTheme.colorScheme.controlFill)
                             .clip(MeloLayout.ArtworkShape)
                             .selectable(selected = isSelected, onClick = { onSelected(option) }, role = Role.RadioButton)
                             .semantics { this.selected = isSelected }
