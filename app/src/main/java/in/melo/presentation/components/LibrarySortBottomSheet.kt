@@ -197,15 +197,8 @@ fun LibrarySortBottomSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 0.dp)
-                            .meloPanel(RoundedCornerShape(8.dp), containerColor)
-                            .clip(
-                                shape = RoundedCornerShape(
-                                    topStart = 8.dp,
-                                    topEnd = 8.dp,
-                                    bottomStart = 8.dp,
-                                    bottomEnd = 8.dp
-                                )
-                            )
+                            .meloPanel(RoundedCornerShape(MeloLayout.CornerArtwork), containerColor)
+                            .clip(RoundedCornerShape(MeloLayout.CornerArtwork))
                             .selectable(
                                 selected = isSelected,
                                 onClick = {
