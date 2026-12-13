@@ -447,7 +447,7 @@ fun EnhancedSongListItem(
 
                 if (showTrailingAction) {
                     // A bare "more" glyph hanging into the row's end padding, as Apple's lists draw it.
-                    IconButton(
+                    `in`.melo.presentation.components.MeloRowIconButton(
                         onClick = { onMoreOptionsClick(song) },
                         modifier = Modifier
                             .size(`in`.melo.ui.theme.MeloLayout.ControlVisual)

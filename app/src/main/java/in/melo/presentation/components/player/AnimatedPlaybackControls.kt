@@ -119,7 +119,7 @@ fun AnimatedPlaybackControls(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically) {
         val previousDent = rememberPressDent()
-        IconButton(onClick = { feedback(`in`.melo.presentation.utils.Haptic.SkipPrevious, onPrevious) }, modifier = Modifier.size(64.dp).pressSink(previousDent).graphicsLayer { alpha = skipAlpha },
+        `in`.melo.presentation.components.MeloRowIconButton(onClick = { feedback(`in`.melo.presentation.utils.Haptic.SkipPrevious, onPrevious) }, modifier = Modifier.size(64.dp).pressSink(previousDent).graphicsLayer { alpha = skipAlpha },
             interactionSource = previousDent.interactions) {
             Icon(MeloIcons.Rewind, stringResource(R.string.melo_previous),
                 Modifier.size(iconSize), tint = LocalMaterialTheme.current.onSurface)
@@ -147,7 +147,7 @@ fun AnimatedPlaybackControls(
           }
         }
         val nextDent = rememberPressDent()
-        IconButton(onClick = { feedback(`in`.melo.presentation.utils.Haptic.SkipNext, onNext) }, modifier = Modifier.size(64.dp).pressSink(nextDent).graphicsLayer { alpha = skipAlpha },
+        `in`.melo.presentation.components.MeloRowIconButton(onClick = { feedback(`in`.melo.presentation.utils.Haptic.SkipNext, onNext) }, modifier = Modifier.size(64.dp).pressSink(nextDent).graphicsLayer { alpha = skipAlpha },
             interactionSource = nextDent.interactions) {
             Icon(MeloIcons.FastForward, stringResource(R.string.melo_next),
                 Modifier.size(iconSize), tint = LocalMaterialTheme.current.onSurface)
@@ -270,7 +270,7 @@ private fun BrutalPlaybackControls(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val previousPress = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-        IconButton(
+        `in`.melo.presentation.components.MeloRowIconButton(
             onClick = onPrevious,
             modifier = Modifier.size(64.dp).graphicsLayer { alpha = skipAlpha },
             interactionSource = previousPress,
@@ -305,7 +305,7 @@ private fun BrutalPlaybackControls(
             }
         }
         val nextPress = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-        IconButton(
+        `in`.melo.presentation.components.MeloRowIconButton(
             onClick = onNext,
             modifier = Modifier.size(64.dp).graphicsLayer { alpha = skipAlpha },
             interactionSource = nextPress,

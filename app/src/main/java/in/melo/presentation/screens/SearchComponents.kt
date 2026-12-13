@@ -333,7 +333,7 @@ fun SearchResultHistoryList(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
-                    IconButton(onClick = { onDelete(item) }) {
+                    `in`.melo.presentation.components.MeloRowIconButton(onClick = { onDelete(item) }) {
                         Icon(MeloIcons.Close, stringResource(R.string.search_cd_delete_search_history_item),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = MeloAlpha.Secondary))
                     }

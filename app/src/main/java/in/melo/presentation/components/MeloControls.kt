@@ -40,6 +40,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.OutlinedButton
@@ -175,23 +176,23 @@ fun MeloIconButton(
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     if (`in`.melo.ui.theme.isMaterialDesign()) {
-        // Material: a standard icon button on the page, a filled one where a colour is given.
+        // Material: every round button on the page, in a header or over a cover, is the same
+        // neutral container (surfaceContainerHighest); a colour given makes it a filled one.
         val content: @Composable () -> Unit = {
             Icon(imageVector = icon, contentDescription = contentDescription, modifier = Modifier.size(MeloLayout.IconDefault))
         }
-        if (containerColor == null) {
-            IconButton(onClick = onClick, modifier = modifier, enabled = enabled,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = contentColor), content = content)
-        } else {
-            androidx.compose.material3.FilledIconButton(onClick = onClick, modifier = modifier, enabled = enabled,
-                colors = IconButtonDefaults.filledIconButtonColors(containerColor = containerColor, contentColor = contentColor),
-                content = content)
-        }
+        androidx.compose.material3.FilledIconButton(onClick = onClick, modifier = modifier, enabled = enabled,
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = containerColor ?: MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = contentColor,
+            ),
+            content = content)
         return
     }
     val interactionSource = remember { MutableInteractionSource() }
     if (`in`.melo.ui.theme.isBrutalDesign()) {
-        // Neo-Brutalism: an outlined round button; a filled one also casts a small hard shadow.
+        // Neo-Brutalism: every round button is an outlined block on the small hard shadow, and
+        // sinks into it under the finger, as the header, player and tonal buttons do.
         androidx.compose.foundation.layout.Box(
             modifier = modifier.size(MeloLayout.ControlSize)
                 .alpha(if (enabled) 1f else MeloAlpha.Disabled)
@@ -203,7 +204,7 @@ fun MeloIconButton(
                 androidx.compose.foundation.layout.Box(
                     modifier = Modifier.size(MeloLayout.ControlVisual).brutalBox(
                         CircleShape, fill,
-                        shadow = if (containerColor == null) 0.dp else `in`.melo.ui.theme.BrutalTokens.ShadowSmall,
+                        shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall,
                         interactionSource = interactionSource,
                     ),
                     contentAlignment = Alignment.Center,
@@ -235,6 +236,41 @@ fun MeloIconButton(
             )
         }
       }
+    }
+}
+
+/**
+ * A bare glyph at the end of a row or in a list's tools: more (⋮), remove, pin, drag, move. It
+ * has no container in any theme, as a row's own buttons don't; under the finger it takes the
+ * theme's press: Material's ripple, a round shade elsewhere. One look for every row button,
+ * in place of raw [IconButton]s with Material's ripple in the other themes.
+ */
+@Composable
+fun MeloRowIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    interactionSource: MutableInteractionSource? = null,
+    content: @Composable () -> Unit,
+) {
+    if (`in`.melo.ui.theme.isMaterialDesign()) {
+        IconButton(onClick = onClick, modifier = modifier, enabled = enabled, interactionSource = interactionSource, content = content)
+        return
+    }
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val shade = MaterialTheme.colorScheme.pressedFill
+    androidx.compose.foundation.layout.Box(
+        modifier = modifier
+            .minimumInteractiveComponentSize()
+            .size(MeloLayout.ControlSize)
+            .clip(CircleShape)
+            .then(if (pressed && enabled) Modifier.background(shade) else Modifier)
+            .clickable(interactionSource = source, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .alpha(if (enabled) 1f else MeloAlpha.Disabled),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
     }
 }
 

@@ -344,9 +344,7 @@ private fun ExploreCategoryPage(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(MeloIcons.ArrowBack, stringResource(R.string.explore_back))
-                }
+                `in`.melo.presentation.components.MeloIconButton(MeloIcons.ArrowBack, stringResource(R.string.explore_back), onClick = onBack)
                 Text(
                     category.title,
                     modifier = Modifier.weight(1f).padding(start = 4.dp),

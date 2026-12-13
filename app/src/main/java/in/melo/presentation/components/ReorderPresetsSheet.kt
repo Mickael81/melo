@@ -370,7 +370,7 @@ fun ReorderPresetsSheet(
                                                 )
 
                                                 // Visibility Toggle
-                                                IconButton(
+                                                `in`.melo.presentation.components.MeloRowIconButton(
                                                     onClick = { togglePin(item) },
                                                 ) {
                                                     Icon(

@@ -1080,7 +1080,7 @@ private fun AccountSettings(model: MeloModel, navController: NavHostController) 
                     onClick = { model.switchGoogle(saved.id) },
                     trailing = {
                         if (inUse) Icon(MeloIcons.Check, stringResource(R.string.google_account_in_use), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
-                        else androidx.compose.material3.IconButton(onClick = { forgetGoogle = saved }) {
+                        else `in`.melo.presentation.components.MeloRowIconButton(onClick = { forgetGoogle = saved }) {
                             Icon(MeloIcons.Close, stringResource(R.string.google_forget_action), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     },

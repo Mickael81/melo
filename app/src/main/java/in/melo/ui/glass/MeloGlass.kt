@@ -291,13 +291,13 @@ fun meloGlassFill(dark: Boolean, carriesText: Boolean = false): Color {
  * and Solid give their own fill and hairline instead, as the bars over the pages wear them.
  */
 @Composable
-fun Modifier.meloLightGlass(shape: Shape, carriesText: Boolean = false): Modifier {
+fun Modifier.meloLightGlass(shape: Shape, carriesText: Boolean = false, dark: Boolean? = null): Modifier {
     val options = LocalMeloSurface.current
-    val dark = isDark(null)
+    val dark = isDark(dark)
     val edge = surfaceEdgeColor(dark)
     val page = `in`.melo.sharedui.theme.pageChromeFill()
     if (`in`.melo.ui.theme.isMaterialDesign()) {
-        return clip(shape).background(page ?: MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+        return clip(shape).background(page ?: MaterialTheme.colorScheme.surfaceContainerHighest, shape)
     }
     if (`in`.melo.ui.theme.isBrutalDesign()) {
         return brutalGlass(shape, carriesText, dark = null, shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall)

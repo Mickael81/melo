@@ -951,7 +951,7 @@ fun QueueBottomSheet(
                                         isFromPlaylist = true,
                                         onMoreOptionsClick = { onSongInfoClick(song) },
                                         dragHandle = {
-                                            IconButton(
+                                            `in`.melo.presentation.components.MeloRowIconButton(
                                                 onClick = {},
                                                 modifier = Modifier
                                                     .draggableHandle(
@@ -1269,7 +1269,7 @@ private fun QueueHeaderSection(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                IconButton(onClick = onToggleFavorite) {
+                `in`.melo.presentation.components.MeloRowIconButton(onClick = onToggleFavorite) {
                     Icon(
                         imageVector = if (isFavorite) MeloIcons.Star else MeloIcons.StarBorder,
                         contentDescription = stringResource(
@@ -1278,7 +1278,7 @@ private fun QueueHeaderSection(
                         tint = if (isFavorite) colors.primary else queueInk(0.75f)
                     )
                 }
-                IconButton(onClick = onSongOptions) {
+                `in`.melo.presentation.components.MeloRowIconButton(onClick = onSongOptions) {
                     Icon(
                         imageVector = MeloIcons.MoreVert,
                         contentDescription = stringResource(R.string.player_cd_more_options),
@@ -1318,7 +1318,7 @@ private fun QueueHeaderSection(
             }
             if (canRefreshRecommendations) {
                 val refreshLabel = stringResource(R.string.queue_cd_refresh_recommendations)
-                IconButton(
+                `in`.melo.presentation.components.MeloRowIconButton(
                     onClick = onRefreshRecommendations,
                     enabled = !isRefreshingRecommendations,
                     modifier = Modifier.semantics { contentDescription = refreshLabel }
@@ -1330,7 +1330,7 @@ private fun QueueHeaderSection(
                     }
                 }
             }
-            IconButton(onClick = onTimerClick) {
+            `in`.melo.presentation.components.MeloRowIconButton(onClick = onTimerClick) {
                 Icon(
                     MeloIcons.Timer,
                     contentDescription = stringResource(R.string.queue_cd_sleep_timer_action),
@@ -1338,7 +1338,7 @@ private fun QueueHeaderSection(
                 )
             }
             val clearLabel = stringResource(R.string.queue_action_clear_queue)
-            IconButton(
+            `in`.melo.presentation.components.MeloRowIconButton(
                 onClick = onClear,
                 modifier = Modifier.semantics { contentDescription = clearLabel }
             ) {
@@ -1628,7 +1628,7 @@ fun SaveQueueAsPlaylistSheet(
                                 },
                                 trailingIcon = {
                                     if (searchQuery.isNotEmpty()) {
-                                        IconButton(onClick = { searchQuery = "" }) {
+                                        `in`.melo.presentation.components.MeloRowIconButton(onClick = { searchQuery = "" }) {
                                             Icon(
                                                 MeloIcons.Clear,
                                                 contentDescription = stringResource(R.string.common_clear_search)

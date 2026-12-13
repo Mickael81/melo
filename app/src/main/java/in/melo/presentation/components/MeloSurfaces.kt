@@ -104,6 +104,23 @@ fun Modifier.meloPanel(shape: Shape = MeloLayout.PanelShape, color: Color? = nul
 }
 
 /**
+ * The ground of a small label or count that sits in a row or a header (a badge, a stat, a
+ * band's value), the same in every screen: a faint wash of the ink under Melo and Apple,
+ * Material's secondary container under Google, and a thin-ruled sticker under Neo-Brutalism.
+ */
+fun Modifier.meloTagSurface(shape: Shape = androidx.compose.foundation.shape.CircleShape): Modifier = composed {
+    val colors = MaterialTheme.colorScheme
+    when {
+        `in`.melo.ui.theme.isMaterialDesign() -> clip(shape).background(colors.secondaryContainer, shape)
+        `in`.melo.ui.theme.isBrutalDesign() -> brutalSurface(
+            shape, colors.surfaceContainer, `in`.melo.ui.theme.brutalInk(),
+            shadow = 0.dp, border = `in`.melo.ui.theme.BrutalTokens.Rule,
+        )
+        else -> clip(shape).background(colors.onSurface.copy(alpha = 0.07f), shape)
+    }
+}
+
+/**
  * The material of everything that floats over the page (tab bar, mini player): a
  * see-through fill, a hairline round it and a soft shadow, so content scrolling under
  * it stays faintly visible, the way iOS's bar material reads.
@@ -129,7 +146,8 @@ fun Modifier.meloBarMaterial(shape: Shape, elevation: Dp = BarShadow): Modifier 
  * fill (with the user's tint), light and hairline, and the colour background showing through it.
  */
 fun Modifier.meloPageGlass(shape: Shape): Modifier = composed {
-    if (`in`.melo.ui.theme.isMaterialDesign()) return@composed background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+    // Material: the one neutral container every round button and capsule wears.
+    if (`in`.melo.ui.theme.isMaterialDesign()) return@composed background(MaterialTheme.colorScheme.surfaceContainerHighest, shape)
     if (`in`.melo.ui.theme.isBrutalDesign()) return@composed brutalSurface(shape, MaterialTheme.colorScheme.surfaceContainer, `in`.melo.ui.theme.brutalInk(), shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall)
     if (`in`.melo.ui.glass.LocalAppBackdrop.current != null) meloGlass(shape)
     else with(Modifier) { meloLightGlass(shape) }

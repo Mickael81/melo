@@ -200,12 +200,7 @@ fun SearchScreen(
                     height = `in`.melo.presentation.components.SearchFieldHeight,
                     surface = `in`.melo.presentation.components.searchFieldSurface(),
                 )
-                IconButton(
-                    modifier = Modifier.size(MeloLayout.ControlVisual),
-                    colors = IconButtonDefaults.iconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.controlFill,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
+                `in`.melo.presentation.components.MeloTonalIconButton(
                     onClick = {
                         keyboard?.hide()
                         model.setSearchSource(nextSource)

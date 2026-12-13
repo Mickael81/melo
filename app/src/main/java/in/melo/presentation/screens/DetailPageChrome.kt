@@ -83,6 +83,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import `in`.melo.ui.glass.meloLightGlass
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -395,20 +396,10 @@ internal fun Modifier.headerGlass(shape: androidx.compose.ui.graphics.Shape = Ci
         MeloSurfaceStyle.FROST -> return this.clip(shape)
             .background(lerp(frostControlVeil(false), frostControlVeil(true), t))
             .border(0.5.dp, edge, shape)
-        MeloSurfaceStyle.GLASS -> Unit
+        // Glass: the same light glass as the round buttons on the page and in the top capsule,
+        // in the chrome's own tone, in place of a film painted for the header alone.
+        MeloSurfaceStyle.GLASS -> return this.meloLightGlass(shape, dark = t > 0.5f)
     }
-    val fill = lerp(Color.White.copy(alpha = 0.62f), Color.Black.copy(alpha = 0.30f), t)
-    val rim = Brush.verticalGradient(
-        listOf(
-            lerp(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.30f), t),
-            lerp(Color.Black.copy(alpha = 0.06f), Color.White.copy(alpha = 0.06f), t),
-        )
-    )
-    val sheen = Brush.verticalGradient(
-        0f to Color.White.copy(alpha = lerp(0.22f, 0.10f, t)),
-        0.55f to Color.Transparent,
-    )
-    return this.clip(shape).background(fill).background(sheen).border(BorderStroke(0.75.dp, rim), shape)
 }
 
 private fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t

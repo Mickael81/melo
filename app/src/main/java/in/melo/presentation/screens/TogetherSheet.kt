@@ -689,7 +689,7 @@ private fun Avatar(name: String, url: String?, online: Boolean) {
         // Presence: green while the device holds its connection, grey while it is away.
         Box(
             Modifier.align(Alignment.BottomEnd).size(12.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface).padding(2.dp)
-                .clip(CircleShape).background(if (online) Color(0xFF34C759) else MaterialTheme.colorScheme.secondaryLabel),
+                .clip(CircleShape).background(if (online) `in`.melo.ui.theme.meloPositiveColor else MaterialTheme.colorScheme.secondaryLabel),
         )
     }
 }

@@ -313,7 +313,7 @@ fun HomeGradientTopBar(
             val pendingUpdate by updater.pendingRelease.collectAsState()
             androidx.compose.animation.Crossfade(pendingUpdate != null, Modifier.tourAnchor(TourTarget.HISTORY), label = "historyOrUpdate") { update ->
                 if (update) {
-                    IconButton(onClick = { updater.reopen() }, modifier = Modifier.size(48.dp)) {
+                    `in`.melo.presentation.components.MeloRowIconButton(onClick = { updater.reopen() }, modifier = Modifier.size(48.dp)) {
                         Icon(
                             MeloIcons.Downloaded,
                             stringResource(R.string.update_available),
@@ -321,13 +321,13 @@ fun HomeGradientTopBar(
                         )
                     }
                 } else {
-                    IconButton(onClick = onHistoryClick, modifier = Modifier.size(48.dp)) {
+                    `in`.melo.presentation.components.MeloRowIconButton(onClick = onHistoryClick, modifier = Modifier.size(48.dp)) {
                         Icon(MeloIcons.History, stringResource(R.string.history_title))
                     }
                 }
             }
             Box(Modifier.tourAnchor(TourTarget.HOME_MENU)) {
-                IconButton(
+                `in`.melo.presentation.components.MeloRowIconButton(
                     onClick = {
                         if (settingsButtonDirect) onSettingsClick()
                         else if (homeDialSettingsContent != null) dialSettingsExpanded = true
@@ -443,7 +443,7 @@ fun MeloProfileAccountButton(
     val accountAvatarUrl = profileImageUrl?.takeIf(String::isNotBlank) ?: spotifyProfile?.imageUrl
     val material = `in`.melo.ui.theme.isMaterialDesign()
     Box {
-    IconButton(onClick = { accountMenuExpanded = true }, modifier = Modifier.size(48.dp)) {
+    `in`.melo.presentation.components.MeloRowIconButton(onClick = { accountMenuExpanded = true }, modifier = Modifier.size(48.dp)) {
         if (!accountAvatarUrl.isNullOrBlank()) {
             AsyncImage(
                 model = accountAvatarUrl,
@@ -826,12 +826,12 @@ private fun OverlayPanelAction(label: String, icon: @Composable () -> Unit, onCl
 @Composable
 private fun TogetherTopButton() {
     val room by `in`.melo.together.Together.state.collectAsState()
-    IconButton(onClick = `in`.melo.presentation.screens.TogetherUi::show, modifier = Modifier.size(48.dp)) {
+    `in`.melo.presentation.components.MeloRowIconButton(onClick = `in`.melo.presentation.screens.TogetherUi::show, modifier = Modifier.size(48.dp)) {
         Box {
             Icon(meloPainter(R.drawable.rounded_group_24), stringResource(R.string.together_title))
             if (room.inRoom) Box(
                 Modifier.align(Alignment.TopEnd).size(9.dp)
-                    .background(androidx.compose.ui.graphics.Color(0xFF34C759), androidx.compose.foundation.shape.CircleShape),
+                    .background(`in`.melo.ui.theme.meloPositiveColor, androidx.compose.foundation.shape.CircleShape),
             )
         }
     }

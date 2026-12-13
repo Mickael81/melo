@@ -42,6 +42,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
+import `in`.melo.presentation.components.meloTagSurface
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.blur
@@ -1002,8 +1003,7 @@ private fun StatBadge(stat: ArtistStat, @androidx.annotation.StringRes words: In
     val failed = stat.state == StatState.FAILED
     Row(
         Modifier
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f))
+            .meloTagSurface(CircleShape)
             .then(if (failed) Modifier.clickable(onClick = stat.retry) else Modifier)
             .animateContentSize()
             .padding(horizontal = 12.dp, vertical = 5.dp),

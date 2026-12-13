@@ -961,10 +961,7 @@ private fun MenuSubPage(title: String, subtitle: String?, onBack: () -> Unit, co
     val colors = `in`.melo.ui.glass.meloMenuColors()
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(44.dp).clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
+            MeloRowIconButton(onClick = onBack) {
                 Icon(MeloIcons.ArrowBack, contentDescription = stringResource(R.string.common_back), tint = colors.label, modifier = Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f)) {

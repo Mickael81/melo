@@ -1292,7 +1292,7 @@ private fun UnsupportedEffectCard(
         shape = MeloLayout.PanelShape
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            IconButton(
+            `in`.melo.presentation.components.MeloRowIconButton(
                 onClick = onDismiss,
                 modifier = Modifier.align(Alignment.TopEnd)
             ) {
@@ -1373,7 +1373,7 @@ private fun UnsupportedEffectRow(
                     color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = MeloAlpha.Secondary)
                 )
             }
-            IconButton(onClick = onDismiss) {
+            `in`.melo.presentation.components.MeloRowIconButton(onClick = onDismiss) {
                 Icon(
                     imageVector = MeloIcons.Close,
                     contentDescription = stringResource(R.string.common_dismiss),

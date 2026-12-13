@@ -1449,10 +1449,10 @@ private fun PinsReorderSheet(pins: List<Music>, ui: PlayerViewModel, model: Melo
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        IconButton(onClick = { ui.togglePin(item) }) {
+                        `in`.melo.presentation.components.MeloRowIconButton(onClick = { ui.togglePin(item) }) {
                             Icon(MeloIcons.PushPin, stringResource(R.string.pin_remove))
                         }
-                        IconButton(onClick = {}, modifier = Modifier.draggableHandle()) {
+                        `in`.melo.presentation.components.MeloRowIconButton(onClick = {}, modifier = Modifier.draggableHandle()) {
                             Icon(MeloIcons.DragHandle, stringResource(R.string.reorder))
                         }
                     }

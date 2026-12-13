@@ -449,10 +449,10 @@ fun ReorderSwitchSettingItem(
             modifier = Modifier.clickable(enabled = enabled && switchEnabled) { toggle(!checked) },
         ) {
             androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { move(-1) }, enabled = canMoveUp) {
+                `in`.melo.presentation.components.MeloRowIconButton(onClick = { move(-1) }, enabled = canMoveUp) {
                     Icon(MeloIcons.KeyboardArrowUp, moveUpDescription, Modifier.size(20.dp))
                 }
-                IconButton(onClick = { move(1) }, enabled = canMoveDown) {
+                `in`.melo.presentation.components.MeloRowIconButton(onClick = { move(1) }, enabled = canMoveDown) {
                     Icon(MeloIcons.KeyboardArrowDown, moveDownDescription, Modifier.size(20.dp))
                 }
                 SettingsSwitch(checked, enabled && switchEnabled) { toggle(it) }
@@ -759,13 +759,10 @@ fun ActionSettingsItem(
 }
 
 
-/**
- * Red for actions that end something; the theme's error colour is neutral in Melo's palette.
- * A touch deeper on light backgrounds so it keeps its contrast there.
- */
+/** Red for actions that end something: the theme's own destructive colour. */
 val SettingsDestructiveRed: Color
     @Composable @androidx.compose.runtime.ReadOnlyComposable
-    get() = if (MaterialTheme.colorScheme.background.luminance() > 0.5f) Color(0xFFFF3B30) else Color(0xFFFF453A)
+    get() = `in`.melo.ui.theme.meloDestructiveColor
 
 /** A centred red row for actions that end something, such as signing out, set apart at the end of a page. */
 @Composable

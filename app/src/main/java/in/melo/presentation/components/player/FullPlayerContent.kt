@@ -832,7 +832,7 @@ fun FullPlayerContent(
                                 Icon(
                                     painter = meloPainter(R.drawable.rounded_group_24),
                                     contentDescription = stringResource(R.string.together_title),
-                                    tint = androidx.compose.ui.graphics.Color(0xFF34C759)
+                                    tint = `in`.melo.ui.theme.meloPositiveColor
                                 )
                             }
                             Box(

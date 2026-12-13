@@ -219,7 +219,7 @@ internal fun HomeDialSettingsSheet(
                                         )
                                     }
                                     if (onTogglePin != null) {
-                                        androidx.compose.material3.IconButton(onClick = { onTogglePin(item) }) {
+                                        `in`.melo.presentation.components.MeloRowIconButton(onClick = { onTogglePin(item) }) {
                                             Icon(
                                                 MeloIcons.PushPin,
                                                 contentDescription = stringResource(
@@ -230,7 +230,7 @@ internal fun HomeDialSettingsSheet(
                                             )
                                         }
                                     }
-                                    androidx.compose.material3.IconButton(onClick = {}, modifier = Modifier.draggableHandle()) {
+                                    `in`.melo.presentation.components.MeloRowIconButton(onClick = {}, modifier = Modifier.draggableHandle()) {
                                         Icon(MeloIcons.DragHandle, stringResource(R.string.reorder))
                                     }
                                 }

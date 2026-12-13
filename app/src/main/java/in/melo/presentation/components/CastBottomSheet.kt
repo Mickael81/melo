@@ -1221,13 +1221,9 @@ private fun CastSectionLabel(text: String) {
 /** The same small round refresh button on both tabs. */
 @Composable
 private fun CastRefreshButton(onClick: () -> Unit, contentDescription: String) {
-    IconButton(
+    MeloTonalIconButton(
         onClick = onClick,
-        colors = IconButtonDefaults.iconButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        modifier = Modifier.size(36.dp)
+        modifier = Modifier.size(36.dp),
     ) {
         Icon(MeloIcons.Refresh, contentDescription = contentDescription, modifier = Modifier.size(18.dp))
     }
