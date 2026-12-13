@@ -102,7 +102,11 @@ internal fun MiniPlayerContentInternal(
     val controlsEnabled = !isCastConnecting
     val showBuffering = isBuffering
     val colors = MaterialTheme.colorScheme
-    val ink = colors.label
+    // Neo-Brutalism's bar is always the yellow, so its words and glyphs are always the ink,
+    // in light and dark mode alike; the page's own ink (cream at night) would vanish on it.
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    val ink = if (brutal) `in`.melo.ui.theme.BrutalPalette.Ink else colors.label
+    val secondaryInk = if (brutal) BrutalMiniSecondaryInk else colors.secondaryLabel
     val barColor = miniPlayerColor()
 
     Row(
@@ -162,7 +166,7 @@ internal fun MiniPlayerContentInternal(
             verticalArrangement = Arrangement.Center
         ) {
             val titleStyle = MaterialTheme.typography.titleMedium.copy(color = ink)
-            val artistStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.secondaryLabel)
+            val artistStyle = MaterialTheme.typography.bodyMedium.copy(color = secondaryInk)
 
             AutoScrollingText(
                 text = when {
@@ -245,6 +249,9 @@ private fun MiniPlayerGlyph(enabled: Boolean, onClick: () -> Unit, filled: Boole
         contentAlignment = Alignment.Center,
     ) { content() }
 }
+
+/** The artist line on Neo-Brutalism's yellow bar: a dark olive that keeps 7:1 on the yellow. */
+internal val BrutalMiniSecondaryInk = Color(0xFF4A3F1C)
 
 /**
  * The mini player's fill: the bar material, but solid, because the card throws a shadow

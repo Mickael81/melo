@@ -197,7 +197,7 @@ internal fun rememberPagePalette(imageUrl: String?, dark: Boolean): PagePalette 
  * The app's colour scheme with the page's colours laid over it, so the rows, buttons and text
  * already on the page take the cover's colour without each of them knowing about it.
  */
-internal fun ColorScheme.tintedBy(p: PagePalette): ColorScheme {
+internal fun ColorScheme.tintedBy(p: PagePalette, brutal: Boolean = false): ColorScheme {
     // Dark ink once it out-reads white: the crossover sits near relative luminance 0.18.
     val onAccent = if (p.accent.luminance() > 0.18f) Color(0xFF111111) else Color.White
     fun lift(amount: Float) = lerp(p.wash, p.onBackground, amount)
@@ -221,7 +221,15 @@ internal fun ColorScheme.tintedBy(p: PagePalette): ColorScheme {
         surfaceContainerHighest = lift(0.14f),
         outline = p.onBackgroundVariant.copy(alpha = 0.5f),
         outlineVariant = p.divider,
-    )
+    ).let { tinted ->
+        // Neo-Brutalism keeps its own marks on a cover-coloured page: solid ink borders and
+        // shadows in the page's own ink, and the yellow Play key with ink on it.
+        if (!brutal) tinted else tinted.copy(
+            outline = p.onBackground,
+            primaryContainer = primaryContainer,
+            onPrimaryContainer = onPrimaryContainer,
+        )
+    }
 }
 
 private const val PALETTE_PX = 128

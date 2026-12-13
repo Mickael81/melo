@@ -11,10 +11,11 @@ package `in`.melo.presentation.components.scoped
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
-import `in`.melo.ui.theme.BrutalMinPageContrast
+import androidx.compose.ui.graphics.luminance
+import `in`.melo.ui.theme.BrutalPagePlayerContrast
 import `in`.melo.ui.theme.BrutalPalette
 import `in`.melo.ui.theme.brutalAlbumPlayerScheme
-import `in`.melo.ui.theme.brutalPageInk
+import `in`.melo.ui.theme.brutalModeInk
 import `in`.melo.ui.theme.brutalPlayerScheme
 import `in`.melo.ui.theme.brutalReadablePage
 import `in`.melo.ui.theme.contrastRatio
@@ -28,23 +29,38 @@ import org.junit.Test
  */
 class BrutalPlayerSchemeTest {
     private val warmLight = lightColorScheme(primaryContainer = Color(0xFFFFDAD2), onPrimaryContainer = Color(0xFF3B0905))
-    private val warmDark = darkColorScheme(primaryContainer = Color(0xFF73342A), onPrimaryContainer = Color(0xFFFFDAD2))
+    private val warmDark = darkColorScheme(primaryContainer = Color(0xFF4A2019), onPrimaryContainer = Color(0xFFFFDAD2))
+    private val paleCover = lightColorScheme(primaryContainer = Color(0xFFFEF8E8))
 
     @Test fun theCoverColoursThePage() {
         val scheme = brutalPlayerTargetScheme(
             isAlbumArtTheme = true, hasAlbumArt = true,
             currentSongActiveScheme = warmDark, lastAlbumScheme = null, isDarkTheme = true,
         )
-        assertEquals(Color(0xFF73342A), scheme.primaryContainer)
+        assertEquals(Color(0xFF4A2019), scheme.primaryContainer)
         assertEquals(BrutalPalette.NightInk, scheme.onPrimaryContainer)
     }
 
-    @Test fun aLightCoverPageGetsBlackInk() {
-        val scheme = brutalAlbumPlayerScheme(warmLight)
+    @Test fun aLightPageByDayGetsBlackInk() {
+        val scheme = brutalAlbumPlayerScheme(warmLight, dark = false)
         assertEquals(Color(0xFFFFDAD2), scheme.primaryContainer)
         assertEquals(BrutalPalette.Ink, scheme.onPrimaryContainer)
         assertEquals(BrutalPalette.Ink, scheme.outline)
         assertEquals(BrutalPalette.Ink, scheme.onSurface)
+    }
+
+    @Test fun aWhiteCoverStillGivesADarkPageAtNight() {
+        val scheme = brutalAlbumPlayerScheme(paleCover, dark = true)
+        assertTrue(scheme.primaryContainer.luminance() < 0.1f)
+        assertEquals(BrutalPalette.NightInk, scheme.onPrimaryContainer)
+        assertEquals(BrutalPalette.NightInk, scheme.outline)
+        assertTrue(contrastRatio(BrutalPalette.NightInk, scheme.primaryContainer) >= BrutalPagePlayerContrast)
+    }
+
+    @Test fun aBlackCoverStillGivesALightPageByDay() {
+        val scheme = brutalAlbumPlayerScheme(darkColorScheme(primaryContainer = Color(0xFF101010)), dark = false)
+        assertTrue(scheme.primaryContainer.luminance() > 0.3f)
+        assertEquals(BrutalPalette.Ink, scheme.onPrimaryContainer)
     }
 
     @Test fun theLastCoverStaysWhileTheNextLoads() {
@@ -67,19 +83,17 @@ class BrutalPlayerSchemeTest {
         assertEquals(BrutalPalette.NightPaper, night.primaryContainer)
     }
 
-    @Test fun everyPageKeepsTheInkReadable() {
-        // A sweep of greys and mid-tone colours, including the hardest middle tones.
+    @Test fun everyPageKeepsTheInkReadableInBothModes() {
         val pages = (0..20).map { Color(it / 20f, it / 20f, it / 20f) } +
-            listOf(Color(0xFF475270), Color(0xFF7A6A5A), Color(0xFF808080), Color(0xFF3F7F3F), Color(0xFFB04A3A))
-        for (page in pages) {
-            val readable = brutalReadablePage(page)
-            val ink = brutalPageInk(readable)
-            assertTrue("$page", contrastRatio(ink, readable) >= BrutalMinPageContrast)
+            listOf(Color(0xFF475270), Color(0xFF7A6A5A), Color(0xFFFEF8E8), Color(0xFF3F7F3F), Color(0xFFB04A3A))
+        for (dark in listOf(false, true)) for (page in pages) {
+            val readable = brutalReadablePage(page, dark)
+            assertTrue("$page dark=$dark", contrastRatio(brutalModeInk(dark), readable) >= BrutalPagePlayerContrast)
         }
     }
 
-    @Test fun aReadableCoverKeepsItsExactColour() {
-        assertEquals(Color(0xFFFFDAD2), brutalReadablePage(Color(0xFFFFDAD2)))
-        assertEquals(Color(0xFF73342A), brutalReadablePage(Color(0xFF73342A)))
+    @Test fun aCoverThatAlreadyReadsKeepsItsExactColour() {
+        assertEquals(Color(0xFFFFDAD2), brutalReadablePage(Color(0xFFFFDAD2), dark = false))
+        assertEquals(Color(0xFF4A2019), brutalReadablePage(Color(0xFF4A2019), dark = true))
     }
 }

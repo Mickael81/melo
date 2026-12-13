@@ -85,7 +85,8 @@ internal fun BoxScope.UnifiedPlayerMiniAndFullLayers(
             CompositionLocalProvider(
                 LocalMaterialTheme provides readyScheme
             ) {
-                val progressColor = progressTint(pageAccent())
+                // On Neo-Brutalism's yellow bar the progress line is the ink, the one colour that shows on it.
+                val progressColor = if (`in`.melo.ui.theme.isBrutalDesign()) `in`.melo.ui.theme.BrutalPalette.Ink else progressTint(pageAccent())
                 val miniPlayerZIndex by remember {
                     derivedStateOf {
                         if (playerContentExpansionFraction.value < 0.5f) 1f else 0f

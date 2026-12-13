@@ -341,6 +341,31 @@ fun HomeGradientTopBar(
                         Icon(MeloIcons.MoreVert, stringResource(R.string.player_cd_more_options))
                     }
                 }
+                if (homeDialSettingsContent != null && !settingsButtonDirect && !`in`.melo.ui.theme.isMaterialDesign()) {
+                    // The home settings grow out of this button, like every other Melo menu, and
+                    // shrink back into it on close or a back swipe.
+                    `in`.melo.ui.glass.MeloMenuPopover(
+                        expanded = dialSettingsExpanded,
+                        onDismiss = { dialSettingsExpanded = false },
+                        width = HomePanelWidth,
+                    ) {
+                        HomeDialSettingsPanel(
+                            content = homeDialSettingsContent,
+                            onReorderPinsClick = onReorderPinsClick?.let { callback ->
+                                {
+                                    dialSettingsExpanded = false
+                                    callback()
+                                }
+                            },
+                            onCustomizeForYouClick = onCustomizeForYouClick?.let { callback ->
+                                {
+                                    dialSettingsExpanded = false
+                                    callback()
+                                }
+                            },
+                        )
+                    }
+                }
                 if (homeDialSettingsContent == null && !settingsButtonDirect) {
                     MeloMenu(expanded = menuExpanded, onDismiss = { menuExpanded = false }) {
                         MeloMenuItem(
@@ -367,7 +392,8 @@ fun HomeGradientTopBar(
             }
         }
     }
-    if (dialSettingsExpanded && homeDialSettingsContent != null) {
+    // Google keeps its own Material panel; the other designs grow theirs out of the button above.
+    if (dialSettingsExpanded && homeDialSettingsContent != null && `in`.melo.ui.theme.isMaterialDesign()) {
         HomeDialSettingsOverlay(
             content = homeDialSettingsContent,
             onDismiss = { dialSettingsExpanded = false },
@@ -433,6 +459,30 @@ fun MeloProfileAccountButton(
             )
         }
     }
+    if (!material) {
+        // The accounts card grows out of the avatar and shrinks back into it.
+        `in`.melo.ui.glass.MeloMenuPopover(
+            expanded = accountMenuExpanded,
+            onDismiss = { accountMenuExpanded = false },
+            fillWidth = true,
+        ) {
+            HomeAccountPanel(
+                profileName = profileName,
+                profileHandle = profileHandle,
+                profileImageUrl = profileImageUrl,
+                spotifyConnected = spotifyConnected,
+                spotifyProfile = spotifyProfile,
+                onManageAccountsClick = {
+                    accountMenuExpanded = false
+                    onProfileClick()
+                },
+                onSettingsClick = {
+                    accountMenuExpanded = false
+                    onSettingsClick()
+                },
+            )
+        }
+    }
     if (material) {
         MaterialAccountMenu(
             expanded = accountMenuExpanded,
@@ -452,24 +502,6 @@ fun MeloProfileAccountButton(
             },
         )
     }
-    }
-    if (accountMenuExpanded && !material) {
-        HomeAccountMenuOverlay(
-            profileName = profileName,
-            profileHandle = profileHandle,
-            profileImageUrl = profileImageUrl,
-            spotifyConnected = spotifyConnected,
-            spotifyProfile = spotifyProfile,
-            onDismiss = { accountMenuExpanded = false },
-            onManageAccountsClick = {
-                accountMenuExpanded = false
-                onProfileClick()
-            },
-            onSettingsClick = {
-                accountMenuExpanded = false
-                onSettingsClick()
-            },
-        )
     }
 }
 
@@ -565,109 +597,94 @@ private fun HomeDialSettingsOverlay(
     }
 }
 
+/** The width of the home settings card grown out of the more button. */
+private val HomePanelWidth = 288.dp
+
+/** The home settings card's rows: the dial switches, then customise and reorder. */
 @Composable
-private fun HomeAccountMenuOverlay(
+private fun HomeDialSettingsPanel(
+    content: @Composable () -> Unit,
+    onReorderPinsClick: (() -> Unit)?,
+    onCustomizeForYouClick: (() -> Unit)?,
+) {
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth()) {
+        content()
+        if (onReorderPinsClick != null || onCustomizeForYouClick != null) {
+            HorizontalDivider(
+                Modifier.padding(horizontal = 16.dp, vertical = MeloLayout.Space1),
+                color = colors.onSurface.copy(alpha = MeloAlpha.Divider),
+            )
+        }
+        if (onCustomizeForYouClick != null) {
+            OverlayPanelAction(
+                label = stringResource(R.string.for_you_customize),
+                icon = { Icon(MeloIcons.Tune, contentDescription = null) },
+                onClick = onCustomizeForYouClick,
+            )
+        }
+        if (onReorderPinsClick != null) {
+            OverlayPanelAction(
+                label = stringResource(R.string.home_dial_reorder_pins),
+                icon = { Icon(MeloIcons.SwapVert, contentDescription = null) },
+                onClick = onReorderPinsClick,
+            )
+        }
+    }
+}
+
+/** The accounts card: the two services, then Manage accounts and Settings, as one iOS menu. */
+@Composable
+private fun HomeAccountPanel(
     profileName: String?,
     profileHandle: String?,
     profileImageUrl: String?,
     spotifyConnected: Boolean,
     spotifyProfile: SpotifyUserProfile?,
-    onDismiss: () -> Unit,
     onManageAccountsClick: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
-        val frost = rememberPopupFrost()
-        PopupWindowEffects(frost, 14.dp)
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val statusInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-            val navigationInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            val panelTop = statusInset + 8.dp
-            val availableHeight = maxHeight - panelTop - navigationInset - 16.dp
-            val panelMaxHeight = minOf(maxHeight * 0.72f, availableHeight).coerceAtLeast(250.dp)
-            val panelWidth = (maxWidth - 32.dp).coerceAtLeast(0.dp)
-            val shape = MeloLayout.PanelShape
-            val noRipple = remember { MutableInteractionSource() }
-            Box(
-                Modifier.matchParentSize()
-                    .background(`in`.melo.ui.glass.menuScrimColor())
-                    .clickable(interactionSource = noRipple, indication = null, onClick = onDismiss),
-            )
-            AnimatedVisibility(
-                visible = true,
-                enter = fadeIn(tween(MeloMotion.Fast)) + scaleIn(
-                    animationSpec = tween(MeloMotion.Fast),
-                    initialScale = 0.96f,
-                    transformOrigin = TransformOrigin(1f, 0f),
-                ),
-                modifier = Modifier.align(Alignment.TopEnd).zIndex(2f),
-            ) {
-                Surface(
-                    modifier = Modifier.padding(top = panelTop, end = 16.dp)
-                        .width(panelWidth)
-                        .heightIn(max = panelMaxHeight)
-                        .meloPopupPanel(shape, frost),
-                    shape = shape,
-                    color = Color.Transparent,
-                    contentColor = meloMenuColors().label,
-                ) {
-                    Column(
-                        Modifier.fillMaxWidth()
-                            .background(Brush.verticalGradient(listOf(
-                                colors.onSurface.copy(alpha = if (LocalSurfaceGradients.current) 0.025f else 0f),
-                                Color.Transparent,
-                            )))
-                            .verticalScroll(rememberScrollState())
-                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
-                    ) {
-                        Text(
-                            text = stringResource(R.string.settings_accounts_title),
-                            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp)
-                                .semantics { heading() },
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        // One row shape for the accounts and the actions alike, as an iOS menu:
-                        // the same height, the same leading slot and the same text inset.
-                        AccountMenuRow(
-                            title = stringResource(R.string.search_source_youtube),
-                            detail = profileName?.let { name ->
-                                val handle = profileHandle?.takeIf(String::isNotBlank)
-                                if (handle == null) name else "$name · $handle"
-                            } ?: stringResource(if (profileName != null) R.string.home_account_connected else R.string.home_account_not_connected),
-                            leading = { AccountServiceMark(profileImageUrl.takeIf { profileName != null }, R.drawable.ic_source_youtube_music) },
-                            onClick = onManageAccountsClick,
-                        )
-                        AccountMenuRow(
-                            title = stringResource(R.string.search_source_spotify),
-                            detail = spotifyProfile?.displayName?.takeIf(String::isNotBlank)
-                                ?: stringResource(if (spotifyConnected) R.string.home_account_connected else R.string.home_account_not_connected),
-                            leading = { AccountServiceMark(spotifyProfile?.imageUrl.takeIf { spotifyConnected }, R.drawable.ic_source_spotify) },
-                            onClick = onManageAccountsClick,
-                        )
-                        HorizontalDivider(
-                            Modifier.padding(start = 20.dp, end = 20.dp, top = MeloLayout.Space1, bottom = MeloLayout.Space1),
-                            color = colors.onSurface.copy(alpha = MeloAlpha.Divider),
-                        )
-                        AccountMenuRow(
-                            title = stringResource(R.string.home_account_manage),
-                            leading = { Icon(MeloIcons.AccountCircle, contentDescription = null, modifier = Modifier.size(24.dp)) },
-                            onClick = onManageAccountsClick,
-                        )
-                        AccountMenuRow(
-                            title = stringResource(R.string.common_settings),
-                            leading = { Icon(meloPainter(R.drawable.rounded_settings_24), contentDescription = null, modifier = Modifier.size(24.dp)) },
-                            onClick = onSettingsClick,
-                        )
-                        Spacer(Modifier.height(MeloLayout.Space2))
-                    }
-                }
-            }
-        }
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.settings_accounts_title),
+            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 6.dp)
+                .semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+        // One row shape for the accounts and the actions alike, as an iOS menu:
+        // the same height, the same leading slot and the same text inset.
+        AccountMenuRow(
+            title = stringResource(R.string.search_source_youtube),
+            detail = profileName?.let { name ->
+                val handle = profileHandle?.takeIf(String::isNotBlank)
+                if (handle == null) name else "$name · $handle"
+            } ?: stringResource(if (profileName != null) R.string.home_account_connected else R.string.home_account_not_connected),
+            leading = { AccountServiceMark(profileImageUrl.takeIf { profileName != null }, R.drawable.ic_source_youtube_music) },
+            onClick = onManageAccountsClick,
+        )
+        AccountMenuRow(
+            title = stringResource(R.string.search_source_spotify),
+            detail = spotifyProfile?.displayName?.takeIf(String::isNotBlank)
+                ?: stringResource(if (spotifyConnected) R.string.home_account_connected else R.string.home_account_not_connected),
+            leading = { AccountServiceMark(spotifyProfile?.imageUrl.takeIf { spotifyConnected }, R.drawable.ic_source_spotify) },
+            onClick = onManageAccountsClick,
+        )
+        HorizontalDivider(
+            Modifier.padding(start = 20.dp, end = 20.dp, top = MeloLayout.Space1, bottom = MeloLayout.Space1),
+            color = colors.onSurface.copy(alpha = MeloAlpha.Divider),
+        )
+        AccountMenuRow(
+            title = stringResource(R.string.home_account_manage),
+            leading = { Icon(MeloIcons.AccountCircle, contentDescription = null, modifier = Modifier.size(24.dp)) },
+            onClick = onManageAccountsClick,
+        )
+        AccountMenuRow(
+            title = stringResource(R.string.common_settings),
+            leading = { Icon(meloPainter(R.drawable.rounded_settings_24), contentDescription = null, modifier = Modifier.size(24.dp)) },
+            onClick = onSettingsClick,
+        )
     }
 }
 

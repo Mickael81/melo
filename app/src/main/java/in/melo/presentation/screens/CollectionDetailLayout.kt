@@ -79,7 +79,7 @@ internal fun CollectionDetailLayout(
     val isDarkTheme = LocalMeloDarkTheme.current
     val settings by ui.settings.collectAsStateWithLifecycle()
     val palette = rememberPagePalette(item.imageUrl.takeIf { settings.detailPageTint }, isDarkTheme)
-    val base = if (settings.detailPageTint) MaterialTheme.colorScheme.tintedBy(palette) else MaterialTheme.colorScheme
+    val base = if (settings.detailPageTint) MaterialTheme.colorScheme.tintedBy(palette, `in`.melo.ui.theme.isBrutalDesign()) else MaterialTheme.colorScheme
     ProvidePageChrome(palette, settings.detailPageTint)
     val window = `in`.melo.sharedui.adaptive.currentWindowLayout
     val density = LocalDensity.current

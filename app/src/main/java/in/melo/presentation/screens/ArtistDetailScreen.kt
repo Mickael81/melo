@@ -172,7 +172,7 @@ fun ArtistDetailScreen(
     val isDarkTheme = LocalMeloDarkTheme.current
     val pageSettings by ui.settings.collectAsStateWithLifecycle()
     val pagePalette = rememberPagePalette(current.imageUrl?.takeIf { pageSettings.detailPageTint && it.isNotBlank() }, isDarkTheme)
-    val baseColorScheme = if (pageSettings.detailPageTint) MaterialTheme.colorScheme.tintedBy(pagePalette) else MaterialTheme.colorScheme
+    val baseColorScheme = if (pageSettings.detailPageTint) MaterialTheme.colorScheme.tintedBy(pagePalette, `in`.melo.ui.theme.isBrutalDesign()) else MaterialTheme.colorScheme
     ProvidePageChrome(pagePalette, pageSettings.detailPageTint)
     LaunchedEffect(Unit) {
         ui.collapsePlayerSheet()

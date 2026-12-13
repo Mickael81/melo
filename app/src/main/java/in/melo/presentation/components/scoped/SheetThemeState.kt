@@ -76,7 +76,7 @@ internal fun brutalPlayerTargetScheme(
         !isAlbumArtTheme || !hasAlbumArt -> null
         else -> currentSongActiveScheme ?: lastAlbumScheme
     }
-    return cover?.let { `in`.melo.ui.theme.brutalAlbumPlayerScheme(it) }
+    return cover?.let { `in`.melo.ui.theme.brutalAlbumPlayerScheme(it, isDarkTheme) }
         ?: `in`.melo.ui.theme.brutalPlayerScheme(isDarkTheme)
 }
 

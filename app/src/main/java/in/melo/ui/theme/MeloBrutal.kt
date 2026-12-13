@@ -133,49 +133,43 @@ fun brutalPlayerScheme(dark: Boolean): ColorScheme = brutalColorScheme(dark).let
 }
 
 /**
- * The player page coloured from the song's cover, as Melo, Apple and Google colour theirs: the
- * cover scheme's [ColorScheme.primaryContainer] (a soft tone of the cover in light mode, a deep
- * one in dark) becomes the page, and everything drawn on it takes the Neo-Brutalism ink that
- * reads best there: black ink on a light page, cream on a dark one. Borders, shadows and the
- * accent play button stay the theme's own, so it still looks like Neo-Brutalism. A cover whose
- * tone sits in the middle, where neither ink would read well, is lightened or darkened until the
- * ink reaches [BrutalMinPageContrast].
+ * The player page coloured from the song's cover, as Melo, Apple and Google colour theirs, and
+ * kept to the phone's light or dark mode: the cover scheme's [ColorScheme.primaryContainer] is
+ * taken as the page, then deepened in dark mode (or softened in light mode) until the mode's ink
+ * stands out from it by [BrutalPagePlayerContrast]. So a white cover still gives a dark page at
+ * night, and a black one a light page by day. Everything else (ink, borders, shadows and the
+ * accent play button) is the mode's own Neo-Brutalism scheme, so the player matches the rest of
+ * the app and its controls.
  */
-fun brutalAlbumPlayerScheme(album: ColorScheme): ColorScheme {
-    val page = brutalReadablePage(album.primaryContainer)
-    val lightPage = brutalPageInk(page) == BrutalPalette.Ink
-    val base = brutalColorScheme(dark = !lightPage)
+fun brutalAlbumPlayerScheme(album: ColorScheme, dark: Boolean): ColorScheme {
+    val base = brutalColorScheme(dark)
+    val page = brutalReadablePage(album.primaryContainer, dark)
+    val ink = brutalModeInk(dark)
     return base.copy(
         primaryContainer = page,
-        onPrimaryContainer = brutalPageInk(page),
+        onPrimaryContainer = ink,
         background = page,
-        onBackground = brutalPageInk(page),
+        onBackground = ink,
     )
 }
 
-/** The ink for a player page: black ink or cream, whichever stands out more against [page]. */
-fun brutalPageInk(page: Color): Color {
-    val opaque = page.copy(alpha = 1f)
-    return if (contrastRatio(BrutalPalette.Ink, opaque) >= contrastRatio(BrutalPalette.NightInk, opaque)) {
-        BrutalPalette.Ink
-    } else {
-        BrutalPalette.NightInk
-    }
-}
+/** The ink drawn on the page in each mode: black by day, cream at night. */
+fun brutalModeInk(dark: Boolean): Color = if (dark) BrutalPalette.NightInk else BrutalPalette.Ink
 
-/** How far the page ink must stand out from a cover-coloured page: WCAG's level for body text. */
-const val BrutalMinPageContrast = 4.5f
+/** How far the ink must stand out from a cover-coloured player page: WCAG's enhanced level. */
+const val BrutalPagePlayerContrast = 7f
 
 /**
- * [page] moved just far enough towards white or black, away from its ink, that the ink reaches
- * [BrutalMinPageContrast]. Most covers already do, and keep their colour exactly.
+ * [page] moved towards black (in dark mode) or white (in light mode), in small steps, just far
+ * enough that the mode's ink reaches [BrutalPagePlayerContrast]. A cover that is already deep
+ * enough at night, or soft enough by day, keeps its colour exactly.
  */
-fun brutalReadablePage(page: Color): Color {
+fun brutalReadablePage(page: Color, dark: Boolean): Color {
     var shade = page.copy(alpha = 1f)
-    val ink = brutalPageInk(shade)
-    val towards = if (ink == BrutalPalette.Ink) Color.White else Color.Black
+    val ink = brutalModeInk(dark)
+    val towards = if (dark) Color.Black else Color.White
     var step = 0
-    while (contrastRatio(ink, shade) < BrutalMinPageContrast && step < 20) {
+    while (contrastRatio(ink, shade) < BrutalPagePlayerContrast && step < 40) {
         shade = androidx.compose.ui.graphics.lerp(shade, towards, 0.1f)
         step++
     }

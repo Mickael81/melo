@@ -272,6 +272,13 @@ private val PanelSheen = Brush.verticalGradient(
 fun MeloMenuPopover(
     expanded: Boolean,
     onDismiss: () -> Unit,
+    /**
+     * A card of this fixed width instead of one sized to its rows. Use it (or [fillWidth]) for a
+     * panel whose content can't be asked its own width, such as one with sliders or lists.
+     */
+    width: Dp? = null,
+    /** A card as wide as the screen allows, less its margins. */
+    fillWidth: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (`in`.melo.ui.theme.isMaterialDesign()) {
@@ -354,8 +361,13 @@ fun MeloMenuPopover(
                         Modifier
                             // Taps between rows land on the panel, not the scrim under it.
                             .pointerInput(Unit) {}
-                            .widthIn(min = MenuMinWidth, max = MenuMaxWidth)
-                            .width(IntrinsicSize.Max)
+                            .then(
+                                when {
+                                    fillWidth -> Modifier.fillMaxWidth()
+                                    width != null -> Modifier.width(width)
+                                    else -> Modifier.widthIn(min = MenuMinWidth, max = MenuMaxWidth).width(IntrinsicSize.Max)
+                                },
+                            )
                             .meloPopupPanel(MeloMenuShape, frost, colors)
                             .verticalScroll(rememberScrollState())
                             .padding(vertical = 6.dp),
