@@ -25,9 +25,6 @@ enum class DesignOnlySetting {
     /** The colour wash behind the pages. */
     AMBIENT_BACKGROUND,
 
-    /** Floating or full-width tab bar: Material 3's navigation bar is always full width. */
-    NAV_BAR_STYLE,
-
     /** Folding the mini player into the tab bar. */
     FOLD_MINI_PLAYER,
 
@@ -39,8 +36,8 @@ object DesignSettings {
     private fun material(designSystem: String) = designSystem == AppSettings.DESIGN_MATERIAL
     private fun brutal(designSystem: String) = designSystem == AppSettings.DESIGN_BRUTAL
 
-    /** Settings Neo-Brutalism keeps: its bars are bordered blocks, floating or full width. */
-    private val brutalKeeps = setOf(DesignOnlySetting.NAV_BAR_STYLE, DesignOnlySetting.FOLD_MINI_PLAYER)
+    /** Settings Neo-Brutalism keeps: its tab bar is a bordered block the mini player can fold into. */
+    private val brutalKeeps = setOf(DesignOnlySetting.FOLD_MINI_PLAYER)
 
     /** Whether [setting]'s row is shown under [designSystem]. */
     fun shows(setting: DesignOnlySetting, designSystem: String): Boolean = when {

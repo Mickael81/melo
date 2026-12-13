@@ -20,14 +20,12 @@
     <string name="action_delete">Eliminar</string>
     <string name="action_save">Guardar</string>
     <string name="settings_storage_title">Almacenamiento en caché</string>
-    <string name="settings_storage_subtitle">Portadas, letras y descargas</string>
+    <string name="settings_storage_subtitle">Caché de audio, catálogo, portadas y letras</string>
     <string name="settings_player_theme_album">Portada del álbum</string>
     <string name="settings_player_theme_app">Tema de la app</string>
     <string name="settings_carousel_none">Sin vista previa</string>
     <string name="settings_carousel_one">Un lado</string>
     <string name="settings_carousel_two">Ambos lados</string>
-    <string name="settings_navbar_floating">Flotante</string>
-    <string name="settings_navbar_full">Ancho completo</string>
     <string name="settings_quality_lists_title">Calidad en las listas</string>
     <string name="settings_quality_lists_subtitle">Muestra el formato, como sin pérdida, junto a las canciones cuya calidad se conoce.</string>
     <string name="settings_lyrics_sources_section">Fuentes de letras</string>
@@ -325,7 +323,6 @@
     <string name="home_spotify_playlists">Playlists de Spotify</string>
     <string name="home_local_files">Archivos en este dispositivo</string>
     <string name="settings_home_title">Inicio</string>
-    <string name="settings_home_subtitle">Degradados, patrones de collage y diseño predeterminado</string>
     <string name="shelf_move_up">Subir</string>
     <string name="shelf_move_down">Bajar</string>
     <string name="shelf_reset">Restaurar el inicio predeterminado</string>
@@ -339,7 +336,6 @@
     <string name="playlist_reorder_hint">Arrastra las canciones para reordenarlas.</string>
     <string name="playlist_reorder_done">Listo</string>
     <string name="settings_pages_title">Páginas de álbum y playlist</string>
-    <string name="settings_pages_subtitle">Botones mostrados y su orden</string>
     <string name="settings_pages_description">Los botones activados se muestran en la página, en este orden. Los demás están en el menú ⋮. Cada botón aparece solo cuando corresponde.</string>
     <string name="settings_pages_tint_title">Colores de portada</string>
     <string name="settings_pages_tint_subtitle">Tiñe las páginas de álbum, playlist y artista con los colores de su portada</string>

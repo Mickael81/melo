@@ -307,14 +307,12 @@
     <string name="settings_auto_rotate_patterns_title">Alternar padrões</string>
     <string name="settings_carousel_style_title">Estilo do carrossel</string>
     <string name="settings_carousel_style_subtitle">Escolha quantas capas vizinhas aparecem nas bordas do player.</string>
-    <string name="settings_category_appearance_subtitle">Ícone do app, tema, player, letras, listas e barra de navegação</string>
+    <string name="settings_category_appearance_subtitle">Ícone do app, tema e listas</string>
     <string name="settings_category_appearance_title">Aparência</string>
     <string name="settings_category_backup_title">Backup e restauração</string>
-    <string name="settings_category_behavior_subtitle">Aba inicial, gestos e vibração</string>
-    <string name="settings_category_behavior_title">Geral</string>
     <string name="settings_category_equalizer_subtitle">Som e predefinições</string>
     <string name="settings_category_equalizer_title">Equalizador</string>
-    <string name="settings_category_playback_subtitle">Som, equalizador, fila, reprodução em segundo plano e letras</string>
+    <string name="settings_category_playback_subtitle">Som, equalizador, transições, fila e reprodução em segundo plano</string>
     <string name="settings_category_playback_title">Reprodução</string>
     <string name="settings_collage_pattern_title">Padrão de colagem</string>
     <string name="settings_collage_pattern_subtitle">Escolha o padrão atrás dos seus itens fixados no Início.</string>
@@ -338,8 +336,6 @@
     <string name="settings_keep_playing_title">Continuar tocando após fechar</string>
     <string name="settings_language_system">Padrão do sistema</string>
     <string name="settings_lyrics_screen_section">Tela de letras</string>
-    <string name="settings_navbar_style_title">Estilo da barra de navegação</string>
-    <string name="settings_navbar_style_subtitle">Escolha uma barra flutuante ou uma que ocupa toda a largura da tela.</string>
     <string name="settings_navigation_bar_section">Barra de navegação</string>
     <string name="settings_now_playing_section">Tocando agora</string>
     <string name="settings_player_artwork_gradient_title">Gradiente da capa no player</string>
@@ -442,7 +438,6 @@
     <string name="settings_section_background">Segundo plano e fones</string>
     <string name="settings_section_downloads">Downloads</string>
     <string name="settings_section_cache">Cache</string>
-    <string name="settings_section_home_style">Estilo</string>
     <string name="settings_section_links">Links</string>
     <string name="settings_downloads_clear_title">Remover todos os downloads?</string>
     <string name="settings_downloads_clear_text">%1$d faixas (%2$s) serão excluídas deste dispositivo. Você pode baixá-las novamente depois.</string>

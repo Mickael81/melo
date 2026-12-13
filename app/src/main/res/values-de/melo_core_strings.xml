@@ -20,14 +20,12 @@
     <string name="action_delete">Löschen</string>
     <string name="action_save">Speichern</string>
     <string name="settings_storage_title">Zwischengespeicherte Daten</string>
-    <string name="settings_storage_subtitle">Cover, Songtexte und Downloads</string>
+    <string name="settings_storage_subtitle">Zwischenspeicher für Audio, Katalog, Cover und Songtexte</string>
     <string name="settings_player_theme_album">Albumcover</string>
     <string name="settings_player_theme_app">App-Design</string>
     <string name="settings_carousel_none">Keine Vorschau</string>
     <string name="settings_carousel_one">Eine Seite</string>
     <string name="settings_carousel_two">Beide Seiten</string>
-    <string name="settings_navbar_floating">Schwebend</string>
-    <string name="settings_navbar_full">Volle Breite</string>
     <string name="settings_quality_lists_title">Qualität in Listen</string>
     <string name="settings_quality_lists_subtitle">Das Format, z. B. Lossless, neben Titeln mit bekannter Qualität anzeigen.</string>
     <string name="settings_lyrics_sources_section">Songtext-Quellen</string>
@@ -325,7 +323,6 @@
     <string name="home_spotify_playlists">Spotify-Playlists</string>
     <string name="home_local_files">Dateien auf diesem Gerät</string>
     <string name="settings_home_title">Start</string>
-    <string name="settings_home_subtitle">Verläufe, Collagemuster und Standardlayout</string>
     <string name="shelf_move_up">Nach oben verschieben</string>
     <string name="shelf_move_down">Nach unten verschieben</string>
     <string name="shelf_reset">Standard-Start wiederherstellen</string>
@@ -339,7 +336,6 @@
     <string name="playlist_reorder_hint">Ziehe die Titel, um sie neu anzuordnen.</string>
     <string name="playlist_reorder_done">Fertig</string>
     <string name="settings_pages_title">Album- und Playlist-Seiten</string>
-    <string name="settings_pages_subtitle">Angezeigte Schaltflächen und ihre Reihenfolge</string>
     <string name="settings_pages_description">Aktivierte Schaltflächen werden auf der Seite in dieser Reihenfolge angezeigt. Die anderen befinden sich im ⋮-Menü. Eine Schaltfläche erscheint nur, wo sie zutrifft.</string>
     <string name="settings_pages_tint_title">Cover-Farben</string>
     <string name="settings_pages_tint_subtitle">Album-, Playlist- und Künstlerseiten in den Farben ihres Covers einfärben</string>

@@ -70,7 +70,7 @@ class DesignSettingsTest {
     @Test fun neoBrutalismHidesGlassAndKeepsTheBars() {
         val brutal = under(QuickTheme.NEO_BRUTALISM)
         for (setting in DesignOnlySetting.entries) {
-            val kept = setting == DesignOnlySetting.NAV_BAR_STYLE || setting == DesignOnlySetting.FOLD_MINI_PLAYER
+            val kept = setting == DesignOnlySetting.FOLD_MINI_PLAYER
             assertEquals(setting.name, kept, DesignSettings.shows(setting, brutal))
         }
     }

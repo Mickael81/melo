@@ -307,14 +307,12 @@
     <string name="settings_auto_rotate_patterns_title">Ruota motivi</string>
     <string name="settings_carousel_style_title">Stile carosello</string>
     <string name="settings_carousel_style_subtitle">Scegli quante copertine adiacenti si intravedono nel lettore.</string>
-    <string name="settings_category_appearance_subtitle">Icona app, tema, lettore, testi, elenchi e barra di navigazione</string>
+    <string name="settings_category_appearance_subtitle">Icona app, tema ed elenchi</string>
     <string name="settings_category_appearance_title">Aspetto</string>
     <string name="settings_category_backup_title">Backup e ripristino</string>
-    <string name="settings_category_behavior_subtitle">Scheda iniziale, gesti e vibrazione</string>
-    <string name="settings_category_behavior_title">Generali</string>
     <string name="settings_category_equalizer_subtitle">Audio e preset</string>
     <string name="settings_category_equalizer_title">Equalizzatore</string>
-    <string name="settings_category_playback_subtitle">Audio, equalizzatore, coda, riproduzione in background e testi</string>
+    <string name="settings_category_playback_subtitle">Audio, equalizzatore, transizioni, coda e riproduzione in background</string>
     <string name="settings_category_playback_title">Riproduzione</string>
     <string name="settings_collage_pattern_title">Motivo collage</string>
     <string name="settings_collage_pattern_subtitle">Scegli il motivo dietro i tuoi elementi fissati nella Home.</string>
@@ -338,8 +336,6 @@
     <string name="settings_keep_playing_title">Continua a riprodurre dopo la chiusura</string>
     <string name="settings_language_system">Predefinita di sistema</string>
     <string name="settings_lyrics_screen_section">Schermata testi</string>
-    <string name="settings_navbar_style_title">Stile barra di navigazione</string>
-    <string name="settings_navbar_style_subtitle">Scegli una barra fluttuante o una a tutta larghezza.</string>
     <string name="settings_navigation_bar_section">Barra di navigazione</string>
     <string name="settings_now_playing_section">In riproduzione</string>
     <string name="settings_player_artwork_gradient_title">Sfumatura copertina del lettore</string>
@@ -442,7 +438,6 @@
     <string name="settings_section_background">Background e cuffie</string>
     <string name="settings_section_downloads">Download</string>
     <string name="settings_section_cache">Cache</string>
-    <string name="settings_section_home_style">Stile</string>
     <string name="settings_section_links">Link</string>
     <string name="settings_downloads_clear_title">Rimuovere tutti i download?</string>
     <string name="settings_downloads_clear_text">%1$d brani (%2$s) verranno eliminati da questo dispositivo. Potrai scaricarli di nuovo in seguito.</string>

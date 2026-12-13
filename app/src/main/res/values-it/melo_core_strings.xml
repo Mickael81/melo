@@ -20,14 +20,12 @@
     <string name="action_delete">Elimina</string>
     <string name="action_save">Salva</string>
     <string name="settings_storage_title">Archiviazione cache</string>
-    <string name="settings_storage_subtitle">Copertine, testi e download</string>
+    <string name="settings_storage_subtitle">Cache di audio, catalogo, copertine e testi</string>
     <string name="settings_player_theme_album">Copertina album</string>
     <string name="settings_player_theme_app">Tema dell\’app</string>
     <string name="settings_carousel_none">Nessuna anteprima</string>
     <string name="settings_carousel_one">Un lato</string>
     <string name="settings_carousel_two">Entrambi i lati</string>
-    <string name="settings_navbar_floating">Fluttuante</string>
-    <string name="settings_navbar_full">Larghezza intera</string>
     <string name="settings_quality_lists_title">Qualità negli elenchi</string>
     <string name="settings_quality_lists_subtitle">Mostra il formato, ad esempio lossless, accanto ai brani la cui qualità è nota.</string>
     <string name="settings_lyrics_sources_section">Fonti dei testi</string>
@@ -325,7 +323,6 @@
     <string name="home_spotify_playlists">Playlist Spotify</string>
     <string name="home_local_files">File su questo dispositivo</string>
     <string name="settings_home_title">Home</string>
-    <string name="settings_home_subtitle">Sfumature, motivi del collage e layout predefinito</string>
     <string name="shelf_move_up">Sposta su</string>
     <string name="shelf_move_down">Sposta giù</string>
     <string name="shelf_reset">Ripristina la Home predefinita</string>
@@ -339,7 +336,6 @@
     <string name="playlist_reorder_hint">Trascina i brani per riordinarli.</string>
     <string name="playlist_reorder_done">Fine</string>
     <string name="settings_pages_title">Pagine album e playlist</string>
-    <string name="settings_pages_subtitle">Pulsanti mostrati e relativo ordine</string>
     <string name="settings_pages_description">I pulsanti attivati vengono mostrati nella pagina, in quest\’ordine. Gli altri sono nel menu ⋮. Un pulsante appare solo dove applicabile.</string>
     <string name="settings_pages_tint_title">Colori della copertina</string>
     <string name="settings_pages_tint_subtitle">Colora le pagine di album, playlist e artisti con i colori della loro copertina</string>

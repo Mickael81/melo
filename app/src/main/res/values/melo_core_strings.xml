@@ -20,14 +20,12 @@
     <string name="action_delete">Delete</string>
     <string name="action_save">Save</string>
     <string name="settings_storage_title">Cached storage</string>
-    <string name="settings_storage_subtitle">Artwork, lyrics and downloads</string>
+    <string name="settings_storage_subtitle">Audio, catalog, artwork and lyrics caches</string>
     <string name="settings_player_theme_album">Album art</string>
     <string name="settings_player_theme_app">App theme</string>
     <string name="settings_carousel_none">No preview</string>
     <string name="settings_carousel_one">One side</string>
     <string name="settings_carousel_two">Both sides</string>
-    <string name="settings_navbar_floating">Floating</string>
-    <string name="settings_navbar_full">Full width</string>
     <string name="settings_quality_lists_title">Quality in lists</string>
     <string name="settings_quality_lists_subtitle">Show the format, such as lossless, next to tracks whose quality is known.</string>
     <string name="settings_lyrics_sources_section">Lyrics sources</string>
@@ -329,7 +327,6 @@
     <string name="home_spotify_playlists">Spotify playlists</string>
     <string name="home_local_files">Files on this device</string>
     <string name="settings_home_title">Home</string>
-    <string name="settings_home_subtitle">Gradients, collage patterns and default layout</string>
     <string name="shelf_move_up">Move up</string>
     <string name="shelf_move_down">Move down</string>
     <string name="shelf_reset">Restore the default home</string>
@@ -343,7 +340,6 @@
     <string name="playlist_reorder_hint">Drag the tracks to reorder them.</string>
     <string name="playlist_reorder_done">Done</string>
     <string name="settings_pages_title">Album and playlist pages</string>
-    <string name="settings_pages_subtitle">Buttons shown and their order</string>
     <string name="settings_pages_description">Buttons turned on are shown on the page, in this order. The others are in the ⋮ menu. A button only appears where it applies.</string>
     <string name="settings_pages_tint_title">Cover colours</string>
     <string name="settings_pages_tint_subtitle">Paint album, playlist and artist pages in the colours of their cover</string>

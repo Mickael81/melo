@@ -20,14 +20,12 @@
     <string name="action_delete">Excluir</string>
     <string name="action_save">Salvar</string>
     <string name="settings_storage_title">Armazenamento em cache</string>
-    <string name="settings_storage_subtitle">Capas, letras e downloads</string>
+    <string name="settings_storage_subtitle">Cache de áudio, catálogo, capas e letras</string>
     <string name="settings_player_theme_album">Capa do álbum</string>
     <string name="settings_player_theme_app">Tema do app</string>
     <string name="settings_carousel_none">Sem prévia</string>
     <string name="settings_carousel_one">Um lado</string>
     <string name="settings_carousel_two">Ambos os lados</string>
-    <string name="settings_navbar_floating">Flutuante</string>
-    <string name="settings_navbar_full">Largura total</string>
     <string name="settings_quality_lists_title">Qualidade nas listas</string>
     <string name="settings_quality_lists_subtitle">Mostra o formato, como sem perdas, ao lado das faixas cuja qualidade é conhecida.</string>
     <string name="settings_lyrics_sources_section">Fontes de letras</string>
@@ -325,7 +323,6 @@
     <string name="home_spotify_playlists">Playlists do Spotify</string>
     <string name="home_local_files">Arquivos neste dispositivo</string>
     <string name="settings_home_title">Início</string>
-    <string name="settings_home_subtitle">Degradês, padrões de colagem e layout padrão</string>
     <string name="shelf_move_up">Mover para cima</string>
     <string name="shelf_move_down">Mover para baixo</string>
     <string name="shelf_reset">Restaurar o início padrão</string>
@@ -339,7 +336,6 @@
     <string name="playlist_reorder_hint">Arraste as faixas para reordená-las.</string>
     <string name="playlist_reorder_done">Concluído</string>
     <string name="settings_pages_title">Páginas de álbum e playlist</string>
-    <string name="settings_pages_subtitle">Botões exibidos e sua ordem</string>
     <string name="settings_pages_description">Os botões ativados são exibidos na página, nesta ordem. Os demais ficam no menu ⋮. Um botão só aparece onde se aplica.</string>
     <string name="settings_pages_tint_title">Cores da capa</string>
     <string name="settings_pages_tint_subtitle">Pinta as páginas de álbum, playlist e artista com as cores da capa</string>
