@@ -79,6 +79,7 @@ import `in`.melo.ui.glass.backdrop.internal.ShapeProvider
 import `in`.melo.ui.glass.backdrop.shadow.Shadow
 import `in`.melo.ui.glass.backdrop.shadow.ShadowElement
 import kotlin.math.abs
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import `in`.melo.ui.theme.MeloLayout
 
@@ -124,7 +125,9 @@ fun MeloSegmentedControl(
     val glassDensity = frostedDensity()
     val film = controlFilm(dark)
     // The lens is the Glass style's own, and its shader needs Android 13.
-    val lens = LocalMeloSurface.current.style == MeloSurfaceStyle.GLASS && isGlassSupported() &&
+    // Neo-Brutalism has no glass, so no lens either: its thumb is a flat block that slides.
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    val lens = !brutal && LocalMeloSurface.current.style == MeloSurfaceStyle.GLASS && isGlassSupported() &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     val count = options.size
@@ -135,6 +138,23 @@ fun MeloSegmentedControl(
 
     val scope = rememberCoroutineScope()
     val pill = remember { GlassPillMotion(scope, shown.coerceAtLeast(0)) }
+    // Neo-Brutalism's thumb: a straight, quick slide with no lift, swell or bounce, following
+    // the finger while it is held.
+    val reduced = `in`.melo.presentation.utils.LocalReducedMotion.current
+    val brutalSlide = remember { androidx.compose.animation.core.Animatable(shown.coerceAtLeast(0).toFloat()) }
+    var brutalHeld by remember { mutableStateOf(false) }
+    val thumbAt: () -> Float = {
+        if (!brutal) pill.position else if (brutalHeld) pill.position else brutalSlide.value
+    }
+    // Let go: from where the finger left the thumb, a slide into [target]'s cell.
+    val settleBrutal: (Int) -> Unit = { target ->
+        scope.launch {
+            brutalSlide.snapTo(pill.position)
+            brutalHeld = false
+            if (reduced) brutalSlide.snapTo(target.toFloat())
+            else brutalSlide.animateTo(target.toFloat(), BrutalSlideSpec)
+        }
+    }
 
     var rowSize by remember { mutableStateOf(IntSize.Zero) }
     var lastShown by remember { mutableIntStateOf(shown) }
@@ -161,7 +181,11 @@ fun MeloSegmentedControl(
     val showThumb = shown >= 0 && cellWidthPx > 0f
     val lensUp = lens && showThumb && !pill.isFlat
 
-    LaunchedEffect(shown) {
+    LaunchedEffect(shown, brutal) {
+        if (brutal && shown >= 0 && !brutalHeld) {
+            if (lastShown < 0 || reduced) brutalSlide.snapTo(shown.toFloat())
+            else launch { brutalSlide.animateTo(shown.toFloat(), BrutalSlideSpec) }
+        }
         if (shown >= 0) {
             // From nothing marked there is no option to travel from.
             if (lastShown < 0) pill.snapTo(shown) else pill.animateTo(shown)
@@ -181,7 +205,7 @@ fun MeloSegmentedControl(
         if (!showThumb) {
             0f
         } else {
-            (1f - abs(pill.position - index)).coerceIn(0f, 1f) * (if (lens) 1f - pill.material else 1f)
+            (1f - abs(thumbAt() - index)).coerceIn(0f, 1f) * (if (lens) 1f - pill.material else 1f)
         }
     }
 
@@ -194,13 +218,15 @@ fun MeloSegmentedControl(
             if (alpha > 0f) THUMB_SHADOW.copy(alpha = alpha) else null
         }
     }
-    // Neo-Brutalism: the thumb is a yellow sticker outlined in ink, with no soft shadow.
-    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    // Neo-Brutalism: the thumb is the theme's yellow key outlined in ink, on a hard shadow, with
+    // ink words on it. Always the yellow, not the page's container colour: a page tinted dark
+    // (the lyrics in dark mode) made it a black block with black words.
     val brutalInk = MaterialTheme.colorScheme.outline
     val brutalTrack = MaterialTheme.colorScheme.surfaceContainerHighest
-    val brutalThumb = MaterialTheme.colorScheme.primaryContainer
+    val brutalThumb = `in`.melo.ui.theme.BrutalPalette.Yellow
     val labelStyle = MaterialTheme.typography.labelMedium
     val idleColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val chosenColor = if (brutal) `in`.melo.ui.theme.BrutalPalette.Ink else Color.Black.copy(alpha = 0.87f)
 
     // Not clipped: the lifted thumb stands past the track's edges.
     Box(modifier.fillMaxWidth()) {
@@ -222,10 +248,13 @@ fun MeloSegmentedControl(
                 Modifier
                     .matchParentSize()
                     .pillPlacement(
-                        center = { centerInRow(pill.position) + Offset(padPx, padPx) },
-                        size = { pill.liveSize(restSize, liftedSize) },
+                        center = { centerInRow(thumbAt()) + Offset(padPx, padPx) },
+                        size = { if (brutal) restSize else pill.liveSize(restSize, liftedSize) },
                     )
-                    .then(if (brutal) Modifier.brutalSurface(ThumbShape, brutalThumb, brutalInk, shadow = 0.dp) else thumbShadow)
+                    .then(
+                        if (brutal) Modifier.brutalSurface(ThumbShape, brutalThumb, brutalInk, shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall)
+                        else thumbShadow,
+                    )
                     .drawBehind {
                         if (brutal) return@drawBehind
                         val lifted = if (lens) pill.material else 0f
@@ -287,9 +316,16 @@ fun MeloSegmentedControl(
                     detectHorizontalDragGestures(
                         onDragStart = {
                             totalDrag = 0f
+                            if (brutal) {
+                                pill.snapTo(brutalSlide.value.roundToInt())
+                                brutalHeld = true
+                            }
                             pill.startDrag()
                         },
-                        onDragCancel = { pill.release(currentShown.coerceAtLeast(0)) },
+                        onDragCancel = {
+                            pill.release(currentShown.coerceAtLeast(0))
+                            if (brutal) settleBrutal(currentShown.coerceAtLeast(0))
+                        },
                         onDragEnd = {
                             val from = currentShown.coerceAtLeast(0)
                             val ratio = totalDrag / stepPx
@@ -300,6 +336,7 @@ fun MeloSegmentedControl(
                             }
                             val next = (from + shift).coerceIn(0, count - 1).let { if (currentOptionEnabled(it)) it else from }
                             pill.release(next)
+                            if (brutal) settleBrutal(next)
                             if (next != from) currentOnSelect(next)
                         },
                         onHorizontalDrag = { _, delta ->
@@ -359,8 +396,9 @@ fun MeloSegmentedControl(
                     Text(
                         text = label,
                         style = labelStyle,
-                        // Dark on the white thumb, as the switch's thumb would carry it.
-                        color = Color.Black.copy(alpha = 0.87f),
+                        // Dark on the white thumb, as the switch's thumb would carry it (ink on
+                        // Neo-Brutalism's yellow).
+                        color = chosenColor,
                         maxLines = 1,
                         modifier = Modifier.graphicsLayer {
                             alpha = cover(index)
@@ -378,8 +416,8 @@ fun MeloSegmentedControl(
                 modifier = Modifier
                     .matchParentSize()
                     .pillPlacement(
-                        center = { centerInRow(pill.position) + Offset(padPx, padPx) },
-                        size = { pill.liveSize(restSize, liftedSize) },
+                        center = { centerInRow(thumbAt()) + Offset(padPx, padPx) },
+                        size = { if (brutal) restSize else pill.liveSize(restSize, liftedSize) },
                     ),
             )
         }
@@ -511,3 +549,9 @@ private fun MaterialSegmentedControl(
         }
     }
 }
+
+/** Neo-Brutalism's thumb slide: quick and straight, eased in and out, with no overshoot. */
+private val BrutalSlideSpec = androidx.compose.animation.core.tween<Float>(
+    durationMillis = 180,
+    easing = androidx.compose.animation.core.FastOutSlowInEasing,
+)

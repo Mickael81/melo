@@ -347,15 +347,17 @@ private fun BrutalSwitch(
                     translationX = if (ltr) x else -x
                 }
                 .size(BrutalSwitchKnob)
-                .brutalSurface(CircleShape, scheme.surfaceContainer, scheme.outline),
+                // One outlined disc, flat: an offset shadow this small, inside the track, read
+                // as a second ring behind the knob.
+                .brutalSurface(CircleShape, scheme.surfaceContainer, scheme.outline, shadow = 0.dp),
         )
     }
 }
 
 private val BrutalSwitchWidth = 54.dp
 private val BrutalSwitchHeight = 30.dp
-private val BrutalSwitchKnob = 20.dp
-private val BrutalSwitchPadding = 5.dp
+private val BrutalSwitchKnob = 22.dp
+private val BrutalSwitchPadding = 4.dp
 private const val BrutalSwitchMillis = 160
 
 private val SwitchTrackWidth = 64.dp

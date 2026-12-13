@@ -46,6 +46,8 @@ import androidx.compose.material3.ColorScheme
 // import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState // Removed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,6 +92,8 @@ internal fun FullPlayerControlsSection(
     onShuffleToggle: () -> Unit,
     onRepeatToggle: () -> Unit,
     onFavoriteToggle: () -> Unit,
+    autoplayOnProvider: () -> Boolean = { false },
+    onAutoplayToggle: () -> Unit = {},
     /** Extra room under the transport, granted by a tall screen. */
     toggleGap: Dp = 0.dp,
 ) {
@@ -145,7 +149,9 @@ internal fun FullPlayerControlsSection(
                 isFavoriteProvider = isFavoriteProvider,
                 onShuffleToggle = onShuffleToggle,
                 onRepeatToggle = onRepeatToggle,
-                onFavoriteToggle = onFavoriteToggle
+                onFavoriteToggle = onFavoriteToggle,
+                autoplayOn = autoplayOnProvider(),
+                onAutoplayToggle = onAutoplayToggle,
             )
         }
     }
@@ -325,9 +331,15 @@ private fun BottomToggleRow(
     isFavoriteProvider: () -> Boolean,
     onShuffleToggle: () -> Unit,
     onRepeatToggle: () -> Unit,
-    onFavoriteToggle: () -> Unit
+    onFavoriteToggle: () -> Unit,
+    autoplayOn: Boolean,
+    onAutoplayToggle: () -> Unit,
 ) {
     val isFavorite = isFavoriteProvider()
+    // While the queue is open the row holds what shapes the queue, as Dial's does:
+    // Repeat, Shuffle and Autoplay. It goes back to Shuffle, Repeat and the heart as the queue closes.
+    val queueOpen by remember { derivedStateOf { `in`.melo.presentation.components.QueueDeck.shown >= 0.5f } }
+    val reducedMotion = `in`.melo.presentation.utils.LocalReducedMotion.current
     val rowCorners = 60.dp
     val brutal = `in`.melo.ui.theme.isBrutalDesign()
     // Neo-Brutalism draws the row as one outlined pill, as round as Google's.
@@ -371,6 +383,11 @@ private fun BottomToggleRow(
             dark = LocalMaterialTheme.current.surface.luminance() < 0.5f,
         )
     ) {
+      androidx.compose.animation.Crossfade(
+          targetState = queueOpen,
+          animationSpec = androidx.compose.animation.core.tween(if (reducedMotion) 0 else 220),
+          label = "toggleRowSegments",
+      ) { forQueue ->
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -394,51 +411,77 @@ private fun BottomToggleRow(
             val commonModifier = Modifier.weight(1f)
             val hostOnly = if (LocalHostHoldsControls.current) Modifier.graphicsLayer { alpha = HOST_ONLY_ALPHA } else Modifier
 
-            ToggleSegmentButton(
-                modifier = commonModifier.then(hostOnly),
-                active = isShuffleEnabled,
-                enabled = !isShuffleTransitionInProgress,
-                activeColor = LocalMaterialTheme.current.primaryFixed,
-                activeCornerRadius = rowCorners,
-                activeContentColor = LocalMaterialTheme.current.onPrimaryFixed,
-                inactiveColor = inactiveBg,
-                inactiveContentColor = inactiveContentColor,
-                onClick = onShuffleToggle,
-                iconId = R.drawable.rounded_shuffle_24,
-                contentDesc = stringResource(R.string.queue_cd_toggle_shuffle_action)
-            )
             val repeatActive = repeatMode != Player.REPEAT_MODE_OFF
-            divider(!isShuffleEnabled && !repeatActive)
             val repeatIcon = when (repeatMode) {
                 Player.REPEAT_MODE_ONE -> R.drawable.rounded_repeat_one_24
                 Player.REPEAT_MODE_ALL -> R.drawable.rounded_repeat_24
                 else -> R.drawable.rounded_repeat_24
             }
-            ToggleSegmentButton(
-                modifier = commonModifier.then(hostOnly),
-                active = repeatActive,
-                activeColor = LocalMaterialTheme.current.secondaryFixed,
-                activeCornerRadius = rowCorners,
-                activeContentColor = LocalMaterialTheme.current.onSecondaryFixed,
-                inactiveColor = inactiveBg,
-                inactiveContentColor = inactiveContentColor,
-                onClick = onRepeatToggle,
-                iconId = repeatIcon,
-                contentDesc = stringResource(R.string.queue_cd_toggle_repeat_action)
-            )
-            divider(!repeatActive && !isFavorite)
-            ToggleSegmentButton(
-                modifier = commonModifier,
-                active = isFavorite,
-                activeColor = LocalMaterialTheme.current.tertiaryFixed,
-                activeCornerRadius = rowCorners,
-                activeContentColor = LocalMaterialTheme.current.onTertiaryFixed,
-                inactiveColor = inactiveBg,
-                inactiveContentColor = inactiveContentColor,
-                onClick = onFavoriteToggle,
-                iconId = if (isFavorite) R.drawable.round_favorite_24 else R.drawable.rounded_favorite_24,
-                contentDesc = stringResource(if (isFavorite) R.string.song_info_cd_remove_from_favorites else R.string.song_info_cd_add_to_favorites)
-            )
+            val shuffleButton: @Composable () -> Unit = {
+                ToggleSegmentButton(
+                    modifier = commonModifier.then(hostOnly),
+                    active = isShuffleEnabled,
+                    enabled = !isShuffleTransitionInProgress,
+                    activeColor = LocalMaterialTheme.current.primaryFixed,
+                    activeCornerRadius = rowCorners,
+                    activeContentColor = LocalMaterialTheme.current.onPrimaryFixed,
+                    inactiveColor = inactiveBg,
+                    inactiveContentColor = inactiveContentColor,
+                    onClick = onShuffleToggle,
+                    iconId = R.drawable.rounded_shuffle_24,
+                    contentDesc = stringResource(R.string.queue_cd_toggle_shuffle_action)
+                )
+            }
+            val repeatButton: @Composable () -> Unit = {
+                ToggleSegmentButton(
+                    modifier = commonModifier.then(hostOnly),
+                    active = repeatActive,
+                    activeColor = LocalMaterialTheme.current.secondaryFixed,
+                    activeCornerRadius = rowCorners,
+                    activeContentColor = LocalMaterialTheme.current.onSecondaryFixed,
+                    inactiveColor = inactiveBg,
+                    inactiveContentColor = inactiveContentColor,
+                    onClick = onRepeatToggle,
+                    iconId = repeatIcon,
+                    contentDesc = stringResource(R.string.queue_cd_toggle_repeat_action)
+                )
+            }
+            if (forQueue) {
+                repeatButton()
+                divider(!repeatActive && !isShuffleEnabled)
+                shuffleButton()
+                divider(!isShuffleEnabled && !autoplayOn)
+                ToggleSegmentButton(
+                    modifier = commonModifier.then(hostOnly),
+                    active = autoplayOn,
+                    activeColor = LocalMaterialTheme.current.tertiaryFixed,
+                    activeCornerRadius = rowCorners,
+                    activeContentColor = LocalMaterialTheme.current.onTertiaryFixed,
+                    inactiveColor = inactiveBg,
+                    inactiveContentColor = inactiveContentColor,
+                    onClick = onAutoplayToggle,
+                    imageVector = `in`.melo.presentation.icons.MeloIcons.Infinity,
+                    contentDesc = stringResource(R.string.queue_autoplay_title)
+                )
+            } else {
+                shuffleButton()
+                divider(!isShuffleEnabled && !repeatActive)
+                repeatButton()
+                divider(!repeatActive && !isFavorite)
+                ToggleSegmentButton(
+                    modifier = commonModifier,
+                    active = isFavorite,
+                    activeColor = LocalMaterialTheme.current.tertiaryFixed,
+                    activeCornerRadius = rowCorners,
+                    activeContentColor = LocalMaterialTheme.current.onTertiaryFixed,
+                    inactiveColor = inactiveBg,
+                    inactiveContentColor = inactiveContentColor,
+                    onClick = onFavoriteToggle,
+                    iconId = if (isFavorite) R.drawable.round_favorite_24 else R.drawable.rounded_favorite_24,
+                    contentDesc = stringResource(if (isFavorite) R.string.song_info_cd_remove_from_favorites else R.string.song_info_cd_add_to_favorites)
+                )
+            }
         }
+      }
     }
 }

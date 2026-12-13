@@ -257,18 +257,40 @@ fun QueueBottomSheet(
     val isRefreshingRecommendations by remember(viewModel) { viewModel.isRefreshingRecommendations }.collectAsStateWithLifecycle()
     val showQueueHistory = settingsState.showQueueHistory
 
-    // Offset to convert display indices to queue indices when history is hidden.
-    val queueIndexOffset = if (showQueueHistory || currentSongIndex < 0) 0 else currentSongIndex
+    // The list holds a window of the queue around the playing song, as Dial's does: up to
+    // QUEUE_HISTORY_SHOWN played songs above it (when history is on), every song added by hand,
+    // QUEUE_CONTEXT_SHOWN songs of the album or playlist and QUEUE_AUTOPLAY_SHOWN autoplay songs.
+    // Scrolling to the foot of the list lets more in. The window is one run of the queue, so a
+    // row's place in it plus queueIndexOffset is always its place in the queue.
+    val queueIndexOffset = when {
+        currentSongIndex < 0 -> 0
+        showQueueHistory -> (currentSongIndex - QUEUE_HISTORY_SHOWN).coerceAtLeast(0)
+        else -> currentSongIndex
+    }
+    val queuedCountNow = queuedState.value
+    // Where the album or playlist begins after the songs added by hand, and where autoplay's begin.
+    val contextStart = if (currentSongIndex < 0) 0 else (currentSongIndex + 1 + queuedCountNow).coerceIn(0, queue.size)
+    val autoplayStart = remember(queue, contextStart, autoplayFromId) {
+        val id = autoplayFromId
+        if (id == null) queue.size
+        else (contextStart until queue.size).firstOrNull { queue[it].id == id } ?: queue.size
+    }
+    var contextShown by remember(currentSongId) { mutableIntStateOf(QUEUE_CONTEXT_SHOWN) }
+    var autoplayShown by remember(currentSongId) { mutableIntStateOf(QUEUE_AUTOPLAY_SHOWN) }
+    val displayEnd = if (contextStart + contextShown < autoplayStart) {
+        contextStart + contextShown
+    } else {
+        (autoplayStart + autoplayShown).coerceAtMost(queue.size)
+    }.coerceIn(queueIndexOffset, queue.size)
 
-    // Show full queue including history (Apple Music style) OR only from current song.
     // Use subList when possible to avoid copying large queues.
-    val displaySongs = remember(queue, queueIndexOffset) {
-        if (queueIndexOffset == 0) {
+    val displaySongs = remember(queue, queueIndexOffset, displayEnd) {
+        if (queueIndexOffset == 0 && displayEnd == queue.size) {
             queue
         } else if (queue is RandomAccess) {
-            queue.subList(queueIndexOffset, queue.size)
+            queue.subList(queueIndexOffset, displayEnd)
         } else {
-            queue.drop(queueIndexOffset)
+            queue.subList(queueIndexOffset, displayEnd).toList()
         }
     }
 
@@ -277,12 +299,12 @@ fun QueueBottomSheet(
         if (currentSongIndex < 0) -1 else currentSongIndex - queueIndexOffset
     }
 
-    val autoplayHeading: @Composable () -> Unit = {
+    val autoplayHeading: @Composable (Modifier) -> Unit = { headingModifier ->
         QueueAutoplaySection(
             enabled = settingsState.autoplaySimilarSongs,
-            onToggle = { on -> viewModel.updateSettings { it.copy(autoplaySimilarSongs = on) } },
             seedVideoId = queue.getOrNull(currentSongIndex)?.toMusic()?.youTubeVideoId,
             onStyle = viewModel::chooseAutoplayStyle,
+            modifier = headingModifier,
         )
     }
     val listState = rememberLazyListState()
@@ -345,6 +367,9 @@ fun QueueBottomSheet(
             val fromLocalIndex = resolveKeyToIndex(from.key) ?: return@rememberReorderableLazyListState
             val toLocalIndex = resolveKeyToIndex(to.key) ?: return@rememberReorderableLazyListState
             if (fromLocalIndex == toLocalIndex) return@rememberReorderableLazyListState
+            // Only the songs still to come move: none goes above the playing song or into what has played.
+            val playingAt = currentSongIndex - queueIndexOffset
+            if (playingAt >= 0 && (toLocalIndex <= playingAt || fromLocalIndex <= playingAt)) return@rememberReorderableLazyListState
 
             reorderPreviewOrder = currentOrder.toMutableList().apply {
                 add(toLocalIndex, removeAt(fromLocalIndex))
@@ -463,15 +488,15 @@ fun QueueBottomSheet(
     var isFirstScrollByCurrentSongId by remember(currentSongId) { mutableStateOf(true) }
 
     LaunchedEffect(currentSongId) {
-        if (!isReordering && !reorderHandleInUse && currentSongDisplayIndex >= 0 && currentSongDisplayIndex < displaySongCount) {
+        if (!isReordering && !reorderHandleInUse && currentSongDisplayIndex in 0 until displaySongCount) {
+            // The playing song has no row: the list opens on the songs after it, the played ones above.
+            val target = if (currentSongDisplayIndex > 0) 1 + currentSongDisplayIndex else 0
             val firstVisible = listState.firstVisibleItemIndex
-            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            
-            if (currentSongDisplayIndex !in firstVisible..lastVisible) {
-                if (isFirstScrollByCurrentSongId || Math.abs(currentSongDisplayIndex - firstVisible) > 20) {
-                    listState.scrollToItem(currentSongDisplayIndex)
+            if (firstVisible != target) {
+                if (isFirstScrollByCurrentSongId || abs(target - firstVisible) > 20) {
+                    listState.scrollToItem(target)
                 } else {
-                    listState.animateScrollToItem(currentSongDisplayIndex)
+                    listState.animateScrollToItem(target)
                 }
             }
             isFirstScrollByCurrentSongId = false
@@ -548,6 +573,30 @@ fun QueueBottomSheet(
 
     fun activeKeyAt(index: Int): Long =
         activeKeys?.getOrNull(index) ?: (queueIndexOffset + index).toLong()
+
+    // The list's entries in order: a song by its place in displaySongs, or a heading by its key.
+    // The playing song has no row, as in Dial: the header above the list shows it.
+    val autoplayOn = settingsState.autoplaySimilarSongs
+    val queuedHeadingAt = if (currentSongDisplayIndex >= 0 && queuedCountNow > 0) currentSongDisplayIndex + 1 else -1
+    val autoplayHeadingAt = when {
+        autoplayStart < displayEnd -> autoplayStart - queueIndexOffset
+        // Autoplay is on and its songs are on their way: the heading waits at the foot of the list.
+        autoplayOn && displayEnd >= queue.size && currentSongIndex >= 0 -> displaySongCount
+        else -> -1
+    }
+    val queueEntries = remember(displaySongCount, currentSongDisplayIndex, queuedHeadingAt, autoplayHeadingAt) {
+        buildList<Any> {
+            for (i in 0 until displaySongCount) {
+                if (i == queuedHeadingAt) add(QUEUE_KEY_QUEUED_HEADING)
+                if (i == autoplayHeadingAt) add(QUEUE_KEY_AUTOPLAY_HEADING)
+                if (i != currentSongDisplayIndex) add(i)
+            }
+            if (autoplayHeadingAt == displaySongCount) add(QUEUE_KEY_AUTOPLAY_HEADING)
+        }
+    }
+    // The list opens where the songs to come begin, with what has played above it.
+    val playedShown = currentSongDisplayIndex.coerceAtLeast(0)
+    val upNextLazyIndex = if (playedShown > 0) 1 + playedShown else 0
 
     val useLightweightQueueListShape by remember {
         derivedStateOf {
@@ -761,10 +810,10 @@ fun QueueBottomSheet(
                         if (currentSongDisplayIndex in 0..<displaySongCount) {
                             queueCoroutineScope.launch {
                                 val firstVisible = listState.firstVisibleItemIndex
-                                if (abs(currentSongDisplayIndex - firstVisible) > 20) {
-                                    listState.scrollToItem(currentSongDisplayIndex)
+                                if (abs(upNextLazyIndex - firstVisible) > 20) {
+                                    listState.scrollToItem(upNextLazyIndex)
                                 } else {
-                                    listState.animateScrollToItem(currentSongDisplayIndex)
+                                    listState.animateScrollToItem(upNextLazyIndex)
                                 }
                             }
                         }
@@ -818,13 +867,33 @@ fun QueueBottomSheet(
                                 Spacer(modifier = Modifier.height(MeloLayout.Space2))
                             }
 
-                            // The tracks the user queued come first, apart from the rest of the list being played.
-                            val queuedCount = queuedState.value
                             items(
-                                count = displaySongCount,
-                                key = { index -> activeKeyAt(index) },
-                                contentType = { "queue_song" }
-                            ) { index ->
+                                count = queueEntries.size,
+                                key = { at -> queueEntries[at].let { entry -> if (entry is Int) activeKeyAt(entry) else entry } },
+                                contentType = { at -> queueEntries[at].let { entry -> if (entry is Int) "queue_song" else entry } }
+                            ) { at ->
+                                val entry = queueEntries[at]
+                                // The headings are rows of their own, so a song picked up carries none with it.
+                                if (entry == QUEUE_KEY_QUEUED_HEADING) {
+                                    QueueSectionHeading(
+                                        stringResource(R.string.queue_section_queued),
+                                        modifier = if (reducedMotion) Modifier else Modifier.animateItem(),
+                                    ) {
+                                        QueueSectionClear(onClick = {
+                                            // Only this section: the songs added to the queue by hand.
+                                            val from = (currentSongIndex + 1).coerceIn(0, queue.size)
+                                            val to = (from + queuedCountNow).coerceAtMost(queue.size)
+                                            // From the bottom up, so each row's place still holds as the rows go.
+                                            for (row in (to - 1) downTo from) onRemoveSong(queue[row].id, row)
+                                        })
+                                    }
+                                    return@items
+                                }
+                                if (entry == QUEUE_KEY_AUTOPLAY_HEADING) {
+                                    autoplayHeading(if (reducedMotion) Modifier else Modifier.animateItem())
+                                    return@items
+                                }
+                                val index = entry as Int
                                 val queueIndex = activeQueueIndexAt(index)
                                 if (queueIndex !in activeSongSource.indices) return@items
                                 val itemStableKey = activeKeyAt(index)
@@ -858,25 +927,7 @@ fun QueueBottomSheet(
                                         label = "scaleAnimation"
                                     )
 
-                                    val firstQueued = queuedCount > 0 && queueIndex == currentSongIndex + 1
-                                    val firstFromList = queueIndex == currentSongIndex + queuedCount + 1 && song.id != autoplayFromId
                                     Column(Modifier.fillMaxWidth()) {
-                                    if (song.id == autoplayFromId) autoplayHeading()
-                                    if (firstQueued) {
-                                        QueueSectionHeading(stringResource(R.string.queue_section_queued)) {
-                                            QueueSectionClear(onClick = {
-                                                // Only this section: the songs added to the queue by hand.
-                                                val from = (currentSongIndex + 1).coerceIn(0, queue.size)
-                                                val to = (from + queuedCount).coerceAtMost(queue.size)
-                                                // From the bottom up, so each row's place still holds as the rows go.
-                                                for (row in (to - 1) downTo from) onRemoveSong(queue[row].id, row)
-                                            })
-                                        }
-                                    } else if (firstFromList) {
-                                        QueueSectionHeading(
-                                            stringResource(R.string.queue_section_next_from, currentQueueSourceName.ifBlank { stringResource(R.string.queue_source_fallback_label) })
-                                        )
-                                    }
                                     QueuePlaylistSongItem(
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -936,10 +987,18 @@ fun QueueBottomSheet(
                                     }
                                 }
                             }
-                            item("queue_autoplay_section") {
-                                androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.loadMoreAutoplay() }
-                                // Autoplay's songs carry the heading above them; with none yet it stands here.
-                                if (displaySongs.none { it.id == autoplayFromId }) autoplayHeading()
+                            item("queue_more") {
+                                // The foot of the list: reached, it lets the next songs of the queue in,
+                                // then asks autoplay for more once every song in the queue is shown.
+                                LaunchedEffect(displayEnd, queue.size, autoplayStart, isReordering, reorderPreviewOrder == null) {
+                                    if (isReordering || reorderPreviewOrder != null) return@LaunchedEffect
+                                    when {
+                                        displayEnd >= queue.size -> viewModel.loadMoreAutoplay()
+                                        contextStart + contextShown < autoplayStart -> contextShown += QUEUE_CONTEXT_SHOWN
+                                        else -> autoplayShown += QUEUE_AUTOPLAY_SHOWN
+                                    }
+                                }
+                                Spacer(Modifier.height(1.dp))
                             }
                         }
                     }
@@ -1111,10 +1170,11 @@ internal fun queueInk(alpha: Float = 1f): Color {
 @Composable
 private fun QueueSectionHeading(
     title: String,
+    modifier: Modifier = Modifier,
     trailing: @Composable () -> Unit = {},
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 12.dp, top = 16.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -1254,22 +1314,7 @@ private fun QueueHeaderSection(
                     ),
                     color = queueInk()
                 )
-                Text(
-                    text = buildString {
-                        append(
-                            if (queueCount <= 0) {
-                                stringResource(R.string.queue_tracks_empty)
-                            } else {
-                                pluralStringResource(R.plurals.queue_tracks_lined_up, queueCount, queueCount)
-                            }
-                        )
-                        if (queueSourceName.isNotBlank()) append(" · ").append(queueSourceName)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = queueInk(0.55f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                // Just "Queue", as in Dial: the list itself shows what is lined up.
             }
             if (canRefreshRecommendations) {
                 val refreshLabel = stringResource(R.string.queue_cd_refresh_recommendations)
@@ -2058,3 +2103,10 @@ fun QueuePlaylistSongItem(
         }
     }
 }
+
+/** How much of the queue its list shows at first, around the playing song (Dial's limits). */
+private const val QUEUE_HISTORY_SHOWN = 25
+private const val QUEUE_CONTEXT_SHOWN = 25
+private const val QUEUE_AUTOPLAY_SHOWN = 10
+private const val QUEUE_KEY_QUEUED_HEADING = "queue_heading_queued"
+private const val QUEUE_KEY_AUTOPLAY_HEADING = "queue_heading_autoplay"

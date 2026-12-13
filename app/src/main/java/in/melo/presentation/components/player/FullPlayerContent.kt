@@ -555,6 +555,8 @@ fun FullPlayerContent(
                 onShuffleToggle = onShuffleToggle,
                 onRepeatToggle = onRepeatToggle,
                 onFavoriteToggle = onFavoriteToggle,
+                autoplayOnProvider = { appSettings.autoplaySimilarSongs },
+                onAutoplayToggle = { playerViewModel.updateSettings { it.copy(autoplaySimilarSongs = !it.autoplaySimilarSongs) } },
                 toggleGap = LocalDeckSpread.current.transport,
             )
             }
