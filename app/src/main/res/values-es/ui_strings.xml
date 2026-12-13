@@ -291,6 +291,9 @@
     <string name="search_no_results_for_query">Sin resultados para \"%1$s\"</string>
     <string name="search_nothing_found">No se encontró nada</string>
     <string name="search_playlist_kind">Playlist</string>
+    <string name="search_filter_videos">Vídeos</string>
+    <string name="search_top_result">Resultado principal</string>
+    <string name="search_result_video">Vídeo</string>
     <string name="search_placeholder">Buscar…</string>
     <string name="search_recent_searches">Búsquedas recientes</string>
     <string name="search_try_different_or_filters">Prueba con otro término o revisa los filtros.</string>

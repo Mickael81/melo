@@ -223,6 +223,24 @@ class MultiServiceTest {
         assertEquals("NEXT", findContinuation(response, preferShelf = false))
     }
 
+    @Test fun musicVideosAreMarkedAsVideos() {
+        val bullet = JSONObject().put("text", " • ")
+        fun typed(row: JSONObject, type: String) = row.apply {
+            getJSONObject("musicResponsiveListItemRenderer").getJSONArray("flexColumns").getJSONObject(0)
+                .getJSONObject("musicResponsiveListItemFlexColumnRenderer").getJSONObject("text").getJSONArray("runs").getJSONObject(0)
+                .getJSONObject("navigationEndpoint").getJSONObject("watchEndpoint")
+                .put("watchEndpointMusicSupportedConfigs", JSONObject().put("watchEndpointMusicConfig", JSONObject().put("musicVideoType", type)))
+        }
+        val response = JSONObject().put("contents", org.json.JSONArray()
+            .put(typed(row("song", "Song", run("Artist")), "MUSIC_VIDEO_TYPE_ATV"))
+            .put(typed(row("official", "Song", run("Artist")), "MUSIC_VIDEO_TYPE_OMV"))
+            .put(typed(row("upload", "Song (Live)", run("Fan")), "MUSIC_VIDEO_TYPE_UGC"))
+            .put(row("labelled", "Song", run("Video"), bullet, run("Artist")))
+            .put(row("plain", "Song", run("Song"), bullet, run("Artist"))))
+        val videos = parseTrackRows(response).associate { it.id.removePrefix(YTM_TRACK_PREFIX) to it.isVideo }
+        assertEquals(mapOf("song" to false, "official" to true, "upload" to true, "labelled" to true, "plain" to false), videos)
+    }
+
     @Test fun playlistHeaderGivesTheTitle() {
         val response = JSONObject().put("contents", JSONObject().put("musicResponsiveHeaderRenderer", JSONObject()
             .put("title", JSONObject().put("runs", org.json.JSONArray().put(JSONObject().put("text", "Popular Music Videos"))))))

@@ -76,6 +76,7 @@ import `in`.melo.presentation.components.meloPanel
 import `in`.melo.ui.theme.MeloLayout
 import `in`.melo.R
 import `in`.melo.MeloModel
+import `in`.melo.searchKind
 import `in`.melo.data.Music
 import `in`.melo.data.MusicKind
 import `in`.melo.data.isPodcastSearchContainer
@@ -94,13 +95,8 @@ import `in`.melo.presentation.navigation.openMusic
 import kotlinx.coroutines.flow.distinctUntilChanged
 import `in`.melo.presentation.components.MeloSpinner
 
-private fun SearchFilterType.kind(): MusicKind? = when (this) {
-    SearchFilterType.ALL -> null
-    SearchFilterType.SONGS -> MusicKind.Track
-    SearchFilterType.ALBUMS -> MusicKind.Album
-    SearchFilterType.ARTISTS -> MusicKind.Artist
-    SearchFilterType.PLAYLISTS -> MusicKind.Playlist
-}
+/** How many of each kind the All tab shows; its section title opens the tab with the rest. */
+private const val ALL_SECTION_SIZE = 5
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -118,7 +114,7 @@ fun SearchScreen(
     val navBarCompactMode by ui.navBarCompactMode.collectAsStateWithLifecycle()
     val saved by model.favorites.collectAsStateWithLifecycle()
     var searchQuery by rememberSaveable { mutableStateOf(discovery.query) }
-    var filter by rememberSaveable { mutableStateOf(SearchFilterType.ALL) }
+    val filter = discovery.filter
     var selected by remember { mutableStateOf<Song?>(null) }
     val keyboard = LocalSoftwareKeyboardController.current
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -134,9 +130,30 @@ fun SearchScreen(
     val activeSourceIndex = searchSources.indexOf(discovery.activeSource).coerceAtLeast(0)
     val nextSource = searchSources[(activeSourceIndex + 1) % searchSources.size]
     val activeSourceLabel = stringResource(discovery.activeSource.labelRes())
+    // The model already searched for the tab's kind; device and add-on results are narrowed here.
+    // Videos keep to their own tab.
     val results = remember(discovery.results, filter) {
-        val kind = filter.kind()
-        discovery.results.filter { kind == null || it.kind == kind }
+        val kind = filter.searchKind()
+        discovery.results.filter {
+            (kind == null || it.kind == kind) && it.isVideo == (filter == SearchFilterType.VIDEOS)
+        }
+    }
+    // All: the closest match on its own card, then a few of each kind under its title.
+    val topResult = if (filter == SearchFilterType.ALL) results.firstOrNull() else null
+    val sections = remember(results, filter) {
+        if (filter != SearchFilterType.ALL) emptyList()
+        else listOf(
+            SearchFilterType.SONGS to results.filter { it.kind == MusicKind.Track },
+            SearchFilterType.ARTISTS to results.filter { it.kind == MusicKind.Artist },
+            SearchFilterType.ALBUMS to results.filter { it.kind == MusicKind.Album },
+            SearchFilterType.PLAYLISTS to results.filter {
+                it.kind != MusicKind.Track && it.kind != MusicKind.Artist && it.kind != MusicKind.Album
+            },
+        ).map { (type, rows) -> type to rows.filter { it !== topResult }.take(ALL_SECTION_SIZE) }
+            .filter { (_, rows) -> rows.isNotEmpty() }
+    }
+    val filters = remember(discovery.searchesYouTube) {
+        SearchFilterType.entries.filter { it != SearchFilterType.VIDEOS || discovery.searchesYouTube }
     }
     // A new search, another source or another filter starts from the top. A list follows its first
     // visible row by key, so a state that is kept would carry the view to wherever that row landed.
@@ -263,8 +280,8 @@ fun SearchScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(0.dp)
                     ) {
-                        SearchFilterType.entries.forEach { type ->
-                            SearchFilterChip(type, filter, { filter = it })
+                        filters.forEach { type ->
+                            SearchFilterChip(type, filter, model::setSearchFilter)
                         }
                     }
                     Box(Modifier.fillMaxSize()) {
@@ -287,11 +304,9 @@ fun SearchScreen(
                                 ),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                // "All": one list, most relevant first, kinds and sources mixed, as Spotify's own search.
-                                // A kind filter: that kind only, in the same order.
                                 // No keys: results of a search arrive from several sources and re-rank, and a list that is
                                 // at the top must stay there when they do, not follow the row it was showing.
-                                items(results, contentType = { it.kind }) { item ->
+                                val row: @Composable (Music) -> Unit = { item ->
                                     when (item.kind) {
                                         MusicKind.Track -> {
                                             val song = item.toSong(item.id in saved)
@@ -307,6 +322,7 @@ fun SearchScreen(
                                                     ui.playTrack(item)
                                                 },
                                                 showSourceBadge = true,
+                                                tag = if (item.isVideo) stringResource(R.string.search_result_video) else null,
                                             )
                                         }
                                         MusicKind.Album -> SearchResultAlbumItem(
@@ -328,6 +344,40 @@ fun SearchScreen(
                                             onLongPress = { showOptions(item) },
                                         )
                                     }
+                                }
+                                if (filter == SearchFilterType.ALL) {
+                                    topResult?.let { top ->
+                                        item(contentType = "top") {
+                                            val play = {
+                                                ui.rememberSearchResult(top)
+                                                if (top.kind == MusicKind.Track) ui.playTrack(top) else ui.shuffleItem(top)
+                                            }
+                                            SearchTopResultCard(
+                                                title = top.title,
+                                                subtitle = when (top.kind) {
+                                                    MusicKind.Artist -> stringResource(R.string.search_artist_kind)
+                                                    MusicKind.Track, MusicKind.Album -> top.subtitle
+                                                    else -> top.subtitle.ifBlank { stringResource(R.string.search_playlist_kind) }
+                                                },
+                                                imageModel = if (top.kind == MusicKind.Track) top.toSong().albumArtUriString else top.imageUrl,
+                                                round = top.kind == MusicKind.Artist,
+                                                onOpen = { if (top.kind == MusicKind.Track) play() else open(top) },
+                                                onPlay = play,
+                                                onMenu = { if (top.kind == MusicKind.Track) selected = top.toSong(top.id in saved) else showOptions(top) },
+                                            )
+                                        }
+                                    }
+                                    sections.forEach { (type, rows) ->
+                                        item(contentType = "header") {
+                                            SearchResultSectionHeader(
+                                                title = stringResource(type.labelRes()),
+                                                onOpen = { model.setSearchFilter(type) },
+                                            )
+                                        }
+                                        items(rows, contentType = { it.kind }) { row(it) }
+                                    }
+                                } else {
+                                    items(results, contentType = { it.kind }) { row(it) }
                                 }
                             }
                         }
@@ -357,6 +407,15 @@ fun SearchScreen(
 }
 
 private val SOURCE_SEGMENT_MIN_WIDTH = 92.dp
+
+private fun SearchFilterType.labelRes(): Int = when (this) {
+    SearchFilterType.ALL -> R.string.common_all
+    SearchFilterType.SONGS -> R.string.library_tab_songs
+    SearchFilterType.VIDEOS -> R.string.search_filter_videos
+    SearchFilterType.ALBUMS -> R.string.library_tab_albums
+    SearchFilterType.ARTISTS -> R.string.library_tab_artists
+    SearchFilterType.PLAYLISTS -> R.string.library_tab_playlists
+}
 
 private fun SearchSource.labelRes(): Int = when (this) {
     SearchSource.All -> R.string.search_source_all

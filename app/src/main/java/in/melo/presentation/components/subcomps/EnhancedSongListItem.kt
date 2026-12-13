@@ -8,6 +8,7 @@
  */
 package `in`.melo.presentation.components.subcomps
 
+import `in`.melo.presentation.components.meloTagSurface
 import `in`.melo.sharedui.components.longPressMenuClickable
 import `in`.melo.presentation.icons.MeloIcons
 import `in`.melo.ui.theme.artworkOutline
@@ -126,6 +127,8 @@ fun EnhancedSongListItem(
     supportingText: String? = null,
     /** Shows this number where the artwork would be, as on an album's track list. */
     trackNumber: Int? = null,
+    /** A small label before the artist line, such as "Video" on a search result. */
+    tag: String? = null,
     onLongPress: (() -> Unit)? = null,
     onMoreOptionsClick: (Song) -> Unit,
     onClick: () -> Unit
@@ -415,6 +418,15 @@ fun EnhancedSongListItem(
                         if (showSourceBadge && `in`.melo.presentation.components.LocalSourceBadges.current) {
                             `in`.melo.presentation.components.SourceBadge(song.source, Modifier.padding(end = MeloLayout.Space2), secondaryContentColor)
                         }
+                        if (tag != null) Text(
+                            text = tag,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = secondaryContentColor,
+                            maxLines = 1,
+                            modifier = Modifier.padding(end = MeloLayout.Space2)
+                                .meloTagSurface(androidx.compose.foundation.shape.RoundedCornerShape(MeloLayout.CornerTiny))
+                                .padding(horizontal = 6.dp, vertical = 1.dp),
+                        )
                         TrackDownloadIndicator(song.id, song.title)
                         Text(
                             text = supportingText ?: listOfNotNull(song.displayArtist, LocalTrackQuality.current(song))
