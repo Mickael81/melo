@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -83,16 +82,9 @@ internal fun QueueAutoplaySection(
             ) {
                 items(styles, key = { it.id }) { style ->
                     val selected = style.id == (AutoplayStyles.shownId(styles) ?: shown)
-                    // Neo-Brutalism's chips are its outlined stickers, as on Search and Library.
-                    if (`in`.melo.ui.theme.isBrutalDesign()) {
-                        MeloChip(label = style.label, selected = selected, onClick = { onStyle(style.id) })
-                    } else {
-                        FilterChip(
-                            selected = selected,
-                            onClick = { onStyle(style.id) },
-                            label = { Text(style.label) },
-                        )
-                    }
+                    // The theme's own chip, as on Search and Library: Material's filter chip under
+                    // Google, glass under Melo and Apple, an outlined sticker under Neo-Brutalism.
+                    MeloChip(label = style.label, selected = selected, onClick = { onStyle(style.id) })
                 }
             }
         } else {

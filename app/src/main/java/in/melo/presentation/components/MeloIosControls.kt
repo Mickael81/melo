@@ -977,6 +977,37 @@ fun MeloTopBar(
 // Snackbar
 // ---------------------------------------------------------------------------------------------
 
+/**
+ * The ground of every passing notice (a snackbar, an undo bar, the queue's "removed" notice), so
+ * they all look alike: Material's inverse surface with its elevation under Google, the theme's
+ * glass card on a soft shadow under Melo and Apple, and Neo-Brutalism's outlined block on its hard
+ * shadow, with no soft one under it.
+ */
+@Composable
+fun Modifier.meloNoticeSurface(shape: Shape): Modifier = when {
+    `in`.melo.ui.theme.isMaterialDesign() -> shadow(6.dp, shape).background(MaterialTheme.colorScheme.inverseSurface, shape)
+    `in`.melo.ui.theme.isBrutalDesign() -> meloGlass(shape, carriesText = true)
+    else -> shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.25f))
+        .meloGlass(shape, carriesText = true)
+}
+
+/** The words on [meloNoticeSurface]. */
+@Composable
+fun meloNoticeInk(): Color {
+    val colors = MaterialTheme.colorScheme
+    return when {
+        `in`.melo.ui.theme.isMaterialDesign() -> colors.inverseOnSurface
+        `in`.melo.ui.theme.isBrutalDesign() -> colors.onSurface
+        colors.surface.luminance() < 0.5f -> Color.White
+        else -> Color.Black
+    }
+}
+
+/** A notice's action, such as Undo, on [meloNoticeSurface]. */
+@Composable
+fun meloNoticeAccent(): Color =
+    if (`in`.melo.ui.theme.isMaterialDesign()) MaterialTheme.colorScheme.inversePrimary else MaterialTheme.colorScheme.primary
+
 /** A message as iOS shows a passing notice: a rounded dark or light card with its action in accent. */
 @Composable
 fun MeloSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
@@ -985,20 +1016,13 @@ fun MeloSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
         return
     }
     val colors = MaterialTheme.colorScheme
-    val dark = colors.surface.luminance() < 0.5f
-    val card = if (dark) Color(0xFF2C2C2E) else Color.White
-    val ink = if (`in`.melo.ui.theme.isBrutalDesign()) colors.onSurface else if (dark) Color.White else Color.Black
+    val ink = meloNoticeInk()
     val shape = RoundedCornerShape(MeloLayout.CornerGroup)
     Row(
         modifier
             .padding(horizontal = MeloLayout.PageGutter, vertical = MeloLayout.Space2)
             .fillMaxWidth()
-            // Neo-Brutalism's card carries its own hard shadow, so no soft one under it.
-            .then(
-                if (`in`.melo.ui.theme.isBrutalDesign()) Modifier
-                else Modifier.shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.25f))
-            )
-            .meloGlass(shape, carriesText = true)
+            .meloNoticeSurface(shape)
             .padding(start = MeloLayout.Space4, end = MeloLayout.Space2)
             .heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically,

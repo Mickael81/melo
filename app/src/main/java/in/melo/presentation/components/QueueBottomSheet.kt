@@ -1021,11 +1021,8 @@ fun QueueBottomSheet(
                 enter = fadeIn() + slideInVertically(initialOffsetY = { it }),
                 exit = fadeOut() + slideOutVertically(targetOffsetY = { it })
             ) {
-                Surface(
-                    shape = MeloLayout.PanelShape,
-                    color = colors.inverseSurface,
-                    shadowElevation = 6.dp
-                ) {
+                // The same notice as every other passing message in the app.
+                Box(Modifier.meloNoticeSurface(MeloLayout.PanelShape)) {
                     Row(
                         modifier = Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -1033,7 +1030,7 @@ fun QueueBottomSheet(
                         Text(
                             text = queueUndoBarState.removedSongTitle,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = colors.inverseOnSurface,
+                            color = meloNoticeInk(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
@@ -1042,14 +1039,14 @@ fun QueueBottomSheet(
                         Text(
                             text = stringResource(R.string.queue_song_removed),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = colors.inverseOnSurface.copy(alpha = MeloAlpha.Secondary),
+                            color = meloNoticeInk().copy(alpha = MeloAlpha.Secondary),
                         )
                         MeloButton(
                             text = stringResource(R.string.common_undo),
                             onClick = { viewModel.undoRemoveSongFromQueue() },
                             size = MeloButtonSize.Medium,
                             style = MeloButtonStyle.Text,
-                            contentColor = colors.inversePrimary,
+                            contentColor = meloNoticeAccent(),
                         )
                     }
                 }
@@ -1517,7 +1514,7 @@ fun SaveQueueAsPlaylistSheet(
     ) {
         Scaffold(
                 modifier = Modifier.fillMaxSize(),
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = sheetColor(),
                 contentWindowInsets = WindowInsets.safeDrawing,
                 topBar = {
                     Column {
@@ -1597,12 +1594,12 @@ fun SaveQueueAsPlaylistSheet(
                                     }
                                 }
                             },
-                            containerColor = MaterialTheme.colorScheme.surface,
+                            containerColor = sheetColor(),
                         )
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.surface)
+                                .background(sheetColor())
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
@@ -1653,12 +1650,8 @@ fun SaveQueueAsPlaylistSheet(
                             .windowInsetsPadding(WindowInsets.navigationBars)
                             .padding(16.dp)
                     ) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shadowElevation = 4.dp,
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer
-                        ) {
+                        // A bar floating over the page, in the same material as the tab bar.
+                        Box(Modifier.fillMaxWidth().meloBarMaterial(CircleShape)) {
                             Row(
                                 modifier = Modifier
                                     .padding(12.dp)

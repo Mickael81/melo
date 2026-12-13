@@ -177,12 +177,12 @@ fun ReorderPresetsSheet(
         ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                color = sheetColor()
             ) {
                 Scaffold(
                     topBar = {
                         MeloTopBar(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            containerColor = sheetColor(),
                             title = {
                                 Text(
                                     text = stringResource(R.string.equalizer_manage_presets_title),
@@ -262,7 +262,7 @@ fun ReorderPresetsSheet(
                             Text(text = stringResource(R.string.common_done))
                         }
                     },
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    containerColor = sheetColor()
                 ) { innerPadding ->
                     Box() {
                         Column(

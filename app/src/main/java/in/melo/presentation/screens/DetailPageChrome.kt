@@ -83,6 +83,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import `in`.melo.ui.theme.brutalBox
 import `in`.melo.ui.glass.meloLightGlass
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -418,6 +419,12 @@ private fun Modifier.headerPress(
     if (`in`.melo.ui.theme.isMaterialDesign()) this
         .surface()
         .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+    // Neo-Brutalism: the button sinks into its hard shadow, as every other button there does.
+    else if (`in`.melo.ui.theme.isBrutalDesign()) this
+        .brutalBox(CircleShape, MaterialTheme.colorScheme.surfaceContainer,
+            shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall, interactionSource = dent.interactions)
+        .clickable(interactionSource = dent.interactions, indication = null, enabled = enabled,
+            role = Role.Button, onClick = onClick)
     else this
         .pressSink(dent)
         .surface()

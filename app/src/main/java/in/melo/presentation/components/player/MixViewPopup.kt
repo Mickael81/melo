@@ -28,6 +28,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import `in`.melo.ui.theme.brutalSurface
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -200,8 +202,20 @@ internal fun MixViewPopup(
                     .widthIn(max = PopupMaxWidth)
                     .fillMaxWidth()
                     .padding(horizontal = 26.dp)
-                    .clip(PopupShape)
-                    .background(PopupColor)
+                    // The decks stay a dark mixer's face in every theme; the frame round them is
+                    // the theme's: the ink outline and hard shadow under Neo-Brutalism, the glass
+                    // hairline under Melo and Apple, Material's plain card under Google.
+                    .then(
+                        when {
+                            `in`.melo.ui.theme.isBrutalDesign() -> Modifier.brutalSurface(
+                                PopupShape, PopupColor, `in`.melo.ui.theme.BrutalPalette.NightInk,
+                                shadowColor = `in`.melo.ui.theme.BrutalPalette.Ink,
+                            )
+                            `in`.melo.ui.theme.isMaterialDesign() -> Modifier.clip(PopupShape).background(PopupColor)
+                            else -> Modifier.clip(PopupShape).background(PopupColor)
+                                .border(0.75.dp, `in`.melo.ui.glass.surfaceEdgeColor(dark = true), PopupShape)
+                        },
+                    )
                     // Taps on the card are the card's, not the scrim's.
                     .clickable(
                         indication = null,
