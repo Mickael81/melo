@@ -75,13 +75,15 @@ fun MeloButton(
     style: MeloButtonStyle = MeloButtonStyle.Primary,
     containerColor: Color? = null,
     contentColor: Color? = null,
+    /** A glyph after the label, such as a pull-down's chevron. */
+    trailingIcon: ImageVector? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val alertAction = LocalMeloAlertAction.current
     if (`in`.melo.ui.theme.isMaterialDesign()) {
         MaterialButton(text, onClick, modifier, icon, leadingContent, enabled, size,
-            if (alertAction != null) MeloButtonStyle.Text else style, containerColor, contentColor)
+            if (alertAction != null) MeloButtonStyle.Text else style, containerColor, contentColor, trailingIcon)
         return
     }
     if (alertAction != null && `in`.melo.ui.theme.isBrutalDesign()) {
@@ -114,7 +116,7 @@ fun MeloButton(
         return
     }
     if (`in`.melo.ui.theme.isBrutalDesign()) {
-        BrutalButton(text, onClick, modifier, icon, leadingContent, enabled, size, style, containerColor, contentColor, interactionSource)
+        BrutalButton(text, onClick, modifier, icon, leadingContent, enabled, size, style, containerColor, contentColor, interactionSource, trailingIcon)
         return
     }
     val activeContainer = when (style) {
@@ -146,6 +148,10 @@ fun MeloButton(
             Spacer(Modifier.size(MeloLayout.Space2))
         }
         Text(text = text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        trailingIcon?.let {
+            Spacer(Modifier.size(MeloLayout.Space1))
+            Icon(it, contentDescription = null, modifier = Modifier.size(MeloLayout.IconMedium))
+        }
     }
 
     Row(
@@ -361,6 +367,7 @@ private fun MaterialButton(
     style: MeloButtonStyle,
     containerColor: Color?,
     contentColor: Color?,
+    trailingIcon: ImageVector? = null,
 ) {
     val minHeight = if (size == MeloButtonSize.Large) MeloLayout.ButtonLarge else MeloLayout.ButtonMedium
     val sized = modifier.heightIn(min = minHeight)
@@ -375,6 +382,10 @@ private fun MaterialButton(
             Spacer(Modifier.size(ButtonDefaults.IconSpacing))
         }
         Text(text = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        trailingIcon?.let {
+            Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+            Icon(it, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        }
     }
     val scheme = MaterialTheme.colorScheme
     when (style) {
@@ -431,6 +442,7 @@ private fun BrutalButton(
     containerColor: Color?,
     contentColor: Color?,
     interactionSource: MutableInteractionSource,
+    trailingIcon: ImageVector? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(`in`.melo.ui.theme.BrutalTokens.Corner)
@@ -469,6 +481,10 @@ private fun BrutalButton(
                 Spacer(Modifier.size(MeloLayout.Space2))
             }
             Text(text = text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            trailingIcon?.let {
+                Spacer(Modifier.size(MeloLayout.Space1))
+                Icon(it, contentDescription = null, modifier = Modifier.size(MeloLayout.IconMedium))
+            }
         }
     }
 }
