@@ -78,6 +78,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -305,6 +307,7 @@ fun MeloTextField(
     }
     val colors = MaterialTheme.colorScheme
     val source = interactionSource ?: remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
     FieldFrame(modifier, enabled, isError, label, supportingText) {
         BasicTextField(
             value = value,
@@ -322,7 +325,7 @@ fun MeloTextField(
             minLines = minLines,
             interactionSource = source,
             decorationBox = { field ->
-                FieldBox(value.isEmpty(), textStyle, isError, shape, placeholder, leadingIcon, trailingIcon, field)
+                FieldBox(value.isEmpty(), textStyle, isError, shape, placeholder, leadingIcon, trailingIcon, field, focused = focused)
             },
         )
     }
@@ -367,6 +370,7 @@ fun MeloTextField(
     }
     val colors = MaterialTheme.colorScheme
     val source = interactionSource ?: remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
     FieldFrame(modifier, enabled, isError, label, supportingText) {
         BasicTextField(
             value = value,
@@ -384,7 +388,7 @@ fun MeloTextField(
             minLines = minLines,
             interactionSource = source,
             decorationBox = { field ->
-                FieldBox(value.text.isEmpty(), textStyle, isError, shape, placeholder, leadingIcon, trailingIcon, field)
+                FieldBox(value.text.isEmpty(), textStyle, isError, shape, placeholder, leadingIcon, trailingIcon, field, focused = focused)
             },
         )
     }
@@ -431,14 +435,23 @@ private fun FieldBox(
     leadingIcon: (@Composable () -> Unit)?,
     trailingIcon: (@Composable () -> Unit)?,
     field: @Composable () -> Unit,
+    focused: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
+    // Neo-Brutalism draws a state as its border: red on an error, the accent while typing.
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    val stateBorder = when {
+        brutal && isError -> Modifier.border(`in`.melo.ui.theme.BrutalTokens.Border, colors.error, shape)
+        brutal && focused -> Modifier.border(`in`.melo.ui.theme.BrutalTokens.Border, colors.primary, shape)
+        isError -> Modifier.border(1.dp, colors.error, shape)
+        else -> Modifier
+    }
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 46.dp)
             .meloLightGlass(shape, carriesText = true)
-            .then(if (isError) Modifier.border(1.dp, colors.error, shape) else Modifier)
+            .then(stateBorder)
             .padding(horizontal = MeloLayout.Space3, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MeloLayout.Space2),
@@ -486,6 +499,10 @@ fun MeloProgressBar(
         }
         return
     }
+    // Neo-Brutalism: a thicker pill outlined in ink, filled with the accent.
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    val ink = MaterialTheme.colorScheme.outline
+    val ground = MaterialTheme.colorScheme.surfaceContainerHighest
     val slide = if (progress == null) {
         val transition = rememberInfiniteTransition(label = "progressSlide")
         transition.animateFloat(
@@ -494,6 +511,30 @@ fun MeloProgressBar(
             label = "progressSlide",
         )
     } else null
+    if (brutal) {
+        Canvas(modifier.height(maxOf(height, BrutalProgressHeight))) {
+            val h = size.height
+            val border = `in`.melo.ui.theme.BrutalTokens.Border.toPx()
+            val radius = androidx.compose.ui.geometry.CornerRadius(h / 2f)
+            drawRoundRect(ground, cornerRadius = radius)
+            val (from, to) = if (progress != null) {
+                0f to size.width * progress().coerceIn(0f, 1f)
+            } else {
+                val segment = size.width * 0.3f
+                val start = -segment + (size.width + segment) * slide!!.value
+                start.coerceIn(0f, size.width) to (start + segment).coerceIn(0f, size.width)
+            }
+            if (to > from) clipRect(left = from, right = to) { drawRoundRect(color, cornerRadius = radius) }
+            drawRoundRect(
+                ink,
+                topLeft = Offset(border / 2f, border / 2f),
+                size = androidx.compose.ui.geometry.Size(size.width - border, h - border),
+                cornerRadius = androidx.compose.ui.geometry.CornerRadius((h - border) / 2f),
+                style = Stroke(border),
+            )
+        }
+        return
+    }
     Canvas(modifier.height(height)) {
         val h = size.height
         val y = h / 2f
@@ -526,6 +567,10 @@ fun MeloSpinner(
         MaterialLoadingIndicator(modifier.defaultMinSize(24.dp, 24.dp))
         return
     }
+    if (`in`.melo.ui.theme.isBrutalDesign()) {
+        BrutalSpinner(modifier, MaterialTheme.colorScheme.outline)
+        return
+    }
     val transition = rememberInfiniteTransition(label = "spinner")
     val turn by transition.animateFloat(
         initialValue = 0f, targetValue = SPOKES.toFloat(),
@@ -553,6 +598,26 @@ fun MeloSpinner(
 
 private const val SPOKES = 8
 
+/** Neo-Brutalism's activity indicator: a chunky ink ring with a quarter of it turning, square-ended. */
+@Composable
+private fun BrutalSpinner(modifier: Modifier, ink: Color) {
+    val transition = rememberInfiniteTransition(label = "brutalSpinner")
+    val turn by transition.animateFloat(
+        initialValue = 0f, targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart),
+        label = "brutalSpinner",
+    )
+    Canvas(modifier.defaultMinSize(20.dp, 20.dp)) {
+        val stroke = size.minDimension * 0.16f
+        val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
+        val topLeft = Offset(stroke / 2f, stroke / 2f)
+        drawArc(ink.copy(alpha = ink.alpha * 0.22f), 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
+        drawArc(ink, turn - 90f, 100f, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Butt))
+    }
+}
+
+private val BrutalProgressHeight = 10.dp
+
 /** A ring filling clockwise from the top, as iOS draws a download's progress. */
 @Composable
 fun MeloProgressRing(
@@ -567,7 +632,21 @@ fun MeloProgressRing(
             color = color, strokeWidth = strokeWidth, trackColor = MaterialTheme.colorScheme.secondaryContainer)
         return
     }
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    val ink = MaterialTheme.colorScheme.outline
     Canvas(modifier.defaultMinSize(18.dp, 18.dp)) {
+        if (brutal) {
+            // Neo-Brutalism: a thick ring with an ink rim, the accent filling it clockwise.
+            val stroke = maxOf(strokeWidth.toPx(), size.minDimension * 0.22f)
+            val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
+            val topLeft = Offset(stroke / 2f, stroke / 2f)
+            drawArc(trackColor, 0f, 360f, false, topLeft, arcSize, style = Stroke(stroke))
+            drawArc(color, -90f, 360f * progress().coerceIn(0f, 1f), false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Butt))
+            val rim = 1.5.dp.toPx()
+            drawCircle(ink, size.minDimension / 2f - rim / 2f, center, style = Stroke(rim))
+            drawCircle(ink, size.minDimension / 2f - stroke + rim / 2f, center, style = Stroke(rim))
+            return@Canvas
+        }
         val stroke = strokeWidth.toPx()
         val inset = stroke / 2f
         val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke)
@@ -650,13 +729,19 @@ private fun MeloRefreshIndicator(refreshing: Boolean, pull: Float, modifier: Mod
         ),
         label = "refreshTurn",
     )
-    val accent = colors.primary
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    // Neo-Brutalism: an outlined paper disc on a hard shadow, the arc in ink.
+    val accent = if (brutal) colors.outline else colors.primary
     androidx.compose.foundation.layout.Box(
         modifier
             .size(40.dp)
-            .androidxShadow()
-            .clip(CircleShape)
-            .background(colors.surfaceVariant.copy(alpha = 0.92f)),
+            .then(
+                if (brutal) Modifier.brutalSurface(CircleShape, colors.surfaceContainer, colors.outline, shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall)
+                else Modifier
+                    .androidxShadow()
+                    .clip(CircleShape)
+                    .background(colors.surfaceVariant.copy(alpha = 0.92f))
+            ),
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.Canvas(Modifier.size(22.dp)) {

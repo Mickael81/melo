@@ -107,7 +107,7 @@ fun DismissUndoBar(
                     .fillMaxHeight()
                     .background(
                         color = MaterialTheme.colorScheme.primary.copy(alpha = MeloAlpha.Divider),
-                        shape = (if (`in`.melo.ui.theme.MeloDesign.material) `in`.melo.ui.theme.materialCornerShape(12.dp) else AbsoluteSmoothCornerShape(
+                        shape = (if (`in`.melo.ui.theme.MeloDesign.material) `in`.melo.ui.theme.materialCornerShape(12.dp) else `in`.melo.ui.theme.meloSquircle(
                             cornerRadiusTR = 12.dp,
                             smoothnessAsPercentTL = 60,
                             cornerRadiusTL = 12.dp,

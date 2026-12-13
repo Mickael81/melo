@@ -708,8 +708,8 @@ private fun Row1Actions(
         animationSpec = tween(durationMillis = MeloMotion.Emphasised), label = "FavoriteContentColorAnimation"
     )
 
-    val favoriteButtonShape = remember(favoriteButtonCornerRadius, `in`.melo.ui.theme.MeloDesign.material) {
-        (if (`in`.melo.ui.theme.MeloDesign.material) androidx.compose.foundation.shape.RoundedCornerShape(favoriteButtonCornerRadius) else AbsoluteSmoothCornerShape(
+    val favoriteButtonShape = remember(favoriteButtonCornerRadius, `in`.melo.ui.theme.MeloDesign.active) {
+        (if (`in`.melo.ui.theme.MeloDesign.material) androidx.compose.foundation.shape.RoundedCornerShape(favoriteButtonCornerRadius) else `in`.melo.ui.theme.meloSquircle(
             cornerRadiusTR = favoriteButtonCornerRadius, smoothnessAsPercentBR = 60, cornerRadiusBR = favoriteButtonCornerRadius,
             smoothnessAsPercentTL = 60, cornerRadiusTL = favoriteButtonCornerRadius, smoothnessAsPercentBL = 60,
             cornerRadiusBL = favoriteButtonCornerRadius, smoothnessAsPercentTR = 60

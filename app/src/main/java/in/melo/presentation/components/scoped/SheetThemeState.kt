@@ -60,6 +60,26 @@ internal fun resolvePlayerSheetTargetScheme(
     }
 }
 
+/**
+ * The Neo-Brutalism player page: from the cover whenever the other designs would use the cover
+ * (the same choice as [resolvePlayerSheetTargetScheme], including keeping the last song's colours
+ * while the new cover loads), else the theme's own paper.
+ */
+internal fun brutalPlayerTargetScheme(
+    isAlbumArtTheme: Boolean,
+    hasAlbumArt: Boolean,
+    currentSongActiveScheme: ColorScheme?,
+    lastAlbumScheme: ColorScheme?,
+    isDarkTheme: Boolean,
+): ColorScheme {
+    val cover = when {
+        !isAlbumArtTheme || !hasAlbumArt -> null
+        else -> currentSongActiveScheme ?: lastAlbumScheme
+    }
+    return cover?.let { `in`.melo.ui.theme.brutalAlbumPlayerScheme(it) }
+        ?: `in`.melo.ui.theme.brutalPlayerScheme(isDarkTheme)
+}
+
 @Composable
 internal fun rememberSheetThemeState(
     activePlayerSchemePair: ColorSchemePair?,
@@ -115,9 +135,17 @@ internal fun rememberSheetThemeState(
 
     // Cross-song fallback is only valid while a new track with usable album art is still loading.
     // Tracks without art must resolve directly to the system scheme, otherwise previous colors stick.
-    // Neo-Brutalism keeps the player on its own paper and yellow bar, whatever the artwork.
+    // Neo-Brutalism colours the player page from the cover too, with its own ink, borders and
+    // accents on it; with no cover (or the player theme not set to the artwork) it uses its own
+    // paper. The mini player stays the yellow bar.
     val brutal = `in`.melo.ui.theme.isBrutalDesign()
-    val rawAlbumColorScheme = if (brutal) `in`.melo.ui.theme.brutalPlayerScheme(isDarkTheme) else resolvePlayerSheetTargetScheme(
+    val rawAlbumColorScheme = if (brutal) brutalPlayerTargetScheme(
+        isAlbumArtTheme = isAlbumArtTheme,
+        hasAlbumArt = hasAlbumArt,
+        currentSongActiveScheme = currentSongActiveScheme,
+        lastAlbumScheme = lastAlbumSchemeSnapshot,
+        isDarkTheme = isDarkTheme,
+    ) else resolvePlayerSheetTargetScheme(
         isAlbumArtTheme = isAlbumArtTheme,
         hasAlbumArt = hasAlbumArt,
         currentSongActiveScheme = currentSongActiveScheme,

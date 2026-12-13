@@ -8,6 +8,9 @@
  */
 package `in`.melo.presentation.components
 
+import `in`.melo.ui.theme.brutalShadow
+import androidx.compose.foundation.border
+
 import `in`.melo.ui.theme.MeloMotion
 import `in`.melo.ui.glass.MeloAlertDialog
 import `in`.melo.ui.glass.meloGlass
@@ -554,11 +557,11 @@ fun QueueBottomSheet(
                 reorderHandleInUse
         }
     }
-    val queueListShape = remember(useLightweightQueueListShape, `in`.melo.ui.theme.MeloDesign.material) {
+    val queueListShape = remember(useLightweightQueueListShape, `in`.melo.ui.theme.MeloDesign.active) {
         if (useLightweightQueueListShape && !`in`.melo.ui.theme.MeloDesign.material) {
-            RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
+            RoundedCornerShape(topStart = `in`.melo.ui.theme.meloCorner(26.dp), topEnd = `in`.melo.ui.theme.meloCorner(26.dp))
         } else {
-            (if (`in`.melo.ui.theme.MeloDesign.material) androidx.compose.foundation.shape.RoundedCornerShape(topStart = `in`.melo.ui.theme.MaterialShapeScale.ExtraLarge, topEnd = `in`.melo.ui.theme.MaterialShapeScale.ExtraLarge) else AbsoluteSmoothCornerShape(
+            (if (`in`.melo.ui.theme.MeloDesign.material) androidx.compose.foundation.shape.RoundedCornerShape(topStart = `in`.melo.ui.theme.MaterialShapeScale.ExtraLarge, topEnd = `in`.melo.ui.theme.MaterialShapeScale.ExtraLarge) else `in`.melo.ui.theme.meloSquircle(
                 cornerRadiusTR = 26.dp,
                 smoothnessAsPercentTR = 60,
                 cornerRadiusTL = 26.dp,
@@ -778,10 +781,11 @@ fun QueueBottomSheet(
                             .padding(32.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        // The queue sits on the darkened cover in every theme, so its text is white, as in the rows.
+                        // The queue sits on the darkened cover, so its text is white, as in the rows (ink on
+                        // Neo-Brutalism's paper; see queueInk).
                         Text(
                             stringResource(R.string.queue_empty_label),
-                            color = Color.White.copy(alpha = 0.75f)
+                            color = queueInk(0.75f)
                         )
                     }
                 } else {
@@ -923,7 +927,7 @@ fun QueueBottomSheet(
                                                 Icon(
                                                     imageVector = MeloIcons.DragIndicator,
                                                     contentDescription = stringResource(R.string.queue_cd_reorder_song),
-                                                    tint = Color.White.copy(alpha = 0.4f),
+                                                    tint = queueInk(0.4f),
                                                     modifier = Modifier.size(20.dp)
                                                 )
                                             }
@@ -1087,6 +1091,22 @@ private fun QueueToolbarMenuButton(
     }
 }
 
+/**
+ * The colour the queue writes in at [alpha]: white on the darkened cover it sits on, or under
+ * Neo-Brutalism, whose queue is the player's plain paper, the theme's ink.
+ */
+@Composable
+internal fun queueInk(alpha: Float = 1f): Color {
+    if (!`in`.melo.ui.theme.isBrutalDesign()) return Color.White.copy(alpha = alpha)
+    // On paper a faded ink reads too faint, so the quieter text takes the theme's secondary ink.
+    val scheme = MaterialTheme.colorScheme
+    return when {
+        alpha >= 0.9f -> scheme.onSurface
+        alpha >= 0.4f -> scheme.onSurfaceVariant
+        else -> scheme.onSurface.copy(alpha = alpha)
+    }
+}
+
 /** A section title in the list, white on the player's backdrop, with an optional action at the end. */
 @Composable
 private fun QueueSectionHeading(
@@ -1102,7 +1122,7 @@ private fun QueueSectionHeading(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White.copy(alpha = 0.75f),
+            color = queueInk(0.75f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
@@ -1116,7 +1136,7 @@ private fun QueueSectionClear(onClick: () -> Unit) {
     Text(
         text = stringResource(R.string.common_clear),
         style = MaterialTheme.typography.labelLarge,
-        color = Color.White.copy(alpha = 0.75f),
+        color = queueInk(0.75f),
         modifier = Modifier
             .clip(RoundedCornerShape(percent = 50))
             .clickable(onClick = onClick)
@@ -1177,14 +1197,14 @@ private fun QueueHeaderSection(
                         currentSong.title,
                         style = MaterialTheme.typography.titleMedium,
                         // White like the artist under it: the header is on the darkened cover in light mode too.
-                        color = Color.White,
+                        color = queueInk(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         currentSong.displayArtist,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.55f),
+                        color = queueInk(0.55f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1195,14 +1215,14 @@ private fun QueueHeaderSection(
                         contentDescription = stringResource(
                             if (isFavorite) R.string.song_info_cd_remove_from_favorites else R.string.song_info_cd_add_to_favorites
                         ),
-                        tint = if (isFavorite) colors.primary else Color.White.copy(alpha = 0.75f)
+                        tint = if (isFavorite) colors.primary else queueInk(0.75f)
                     )
                 }
                 IconButton(onClick = onSongOptions) {
                     Icon(
                         imageVector = MeloIcons.MoreVert,
                         contentDescription = stringResource(R.string.player_cd_more_options),
-                        tint = Color.White.copy(alpha = 0.75f)
+                        tint = queueInk(0.75f)
                     )
                 }
             }
@@ -1232,7 +1252,7 @@ private fun QueueHeaderSection(
                         fontFamily = GoogleSansRounded,
                         fontWeight = FontWeight.SemiBold
                     ),
-                    color = Color.White
+                    color = queueInk()
                 )
                 Text(
                     text = buildString {
@@ -1246,7 +1266,7 @@ private fun QueueHeaderSection(
                         if (queueSourceName.isNotBlank()) append(" · ").append(queueSourceName)
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.55f),
+                    color = queueInk(0.55f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1261,7 +1281,7 @@ private fun QueueHeaderSection(
                     if (isRefreshingRecommendations) {
                         MeloSpinner(modifier = Modifier.size(20.dp))
                     } else {
-                        Icon(MeloIcons.Refresh, contentDescription = null, tint = Color.White.copy(alpha = 0.75f))
+                        Icon(MeloIcons.Refresh, contentDescription = null, tint = queueInk(0.75f))
                     }
                 }
             }
@@ -1269,7 +1289,7 @@ private fun QueueHeaderSection(
                 Icon(
                     MeloIcons.Timer,
                     contentDescription = stringResource(R.string.queue_cd_sleep_timer_action),
-                    tint = if (isTimerActive) colors.primary else Color.White.copy(alpha = 0.75f)
+                    tint = if (isTimerActive) colors.primary else queueInk(0.75f)
                 )
             }
             val clearLabel = stringResource(R.string.queue_action_clear_queue)
@@ -1277,7 +1297,7 @@ private fun QueueHeaderSection(
                 onClick = onClear,
                 modifier = Modifier.semantics { contentDescription = clearLabel }
             ) {
-                Icon(MeloIcons.ClearAll, contentDescription = null, tint = Color.White.copy(alpha = 0.75f))
+                Icon(MeloIcons.ClearAll, contentDescription = null, tint = queueInk(0.75f))
             }
         }
     }
@@ -1398,8 +1418,8 @@ fun SaveQueueAsPlaylistSheet(
 ) {
     val focusRequester = remember { FocusRequester() }
     val animatedAlbumCornerRadius = 60.dp
-    val albumShape = remember(animatedAlbumCornerRadius, `in`.melo.ui.theme.MeloDesign.material) {
-        (if (`in`.melo.ui.theme.MeloDesign.material) `in`.melo.ui.theme.materialCornerShape(animatedAlbumCornerRadius) else AbsoluteSmoothCornerShape(
+    val albumShape = remember(animatedAlbumCornerRadius, `in`.melo.ui.theme.MeloDesign.active) {
+        (if (`in`.melo.ui.theme.MeloDesign.material) `in`.melo.ui.theme.materialCornerShape(animatedAlbumCornerRadius) else `in`.melo.ui.theme.meloSquircle(
             cornerRadiusTL = animatedAlbumCornerRadius,
             smoothnessAsPercentTR = 60,
             cornerRadiusTR = animatedAlbumCornerRadius,
@@ -1775,7 +1795,12 @@ fun QueuePlaylistSongItem(
         label = "cornerRadiusAnimation"
     )
 
-    val itemShape = RoundedCornerShape(cornerRadius)
+    // Neo-Brutalism marks the playing row as the yellow sticker the song lists use, outlined in
+    // ink, and lifts a dragged one on a hard shadow rather than a soft one.
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    val brutalInk = colors.outline
+    val brutalPlayingFill = `in`.melo.ui.glass.brutalSelectedFill()
+    val itemShape = RoundedCornerShape(if (brutal) `in`.melo.ui.theme.meloCorner(cornerRadius) else cornerRadius)
 
     val albumCornerRadius by animateDpAsState(
         targetValue = 6.dp,
@@ -1791,14 +1816,16 @@ fun QueuePlaylistSongItem(
 
     val backgroundColor by animateColorAsState(
         targetValue = when {
-            isDragging -> Color.White.copy(alpha = 0.10f)
-            isCurrentSong -> Color.White.copy(alpha = 0.06f)
+            brutal && isDragging -> colors.surfaceContainer
+            brutal && isCurrentSong -> brutalPlayingFill
+            isDragging -> queueInk(0.10f)
+            isCurrentSong -> queueInk(0.06f)
             else -> Color.Transparent
         },
         label = "queueRowBackground"
     )
     val mvContainerColor = Color.Transparent
-    val mvContentColor = Color.White.copy(alpha = 0.55f)
+    val mvContentColor = queueInk(0.55f)
     val hapticView = LocalView.current
     val appHapticsConfig = LocalAppHapticsConfig.current
     val dismissScope = rememberCoroutineScope()
@@ -1891,7 +1918,15 @@ fun QueuePlaylistSongItem(
                     if (h != surfaceHeightPx) surfaceHeightPx = h
                 }
                 .padding(horizontal = 12.dp)
+                .then(
+                    if (brutal && isDragging) Modifier.brutalShadow(itemShape, brutalInk, `in`.melo.ui.theme.BrutalTokens.ShadowSmall)
+                    else Modifier
+                )
                 .clip(itemShape)
+                .then(
+                    if (brutal && (isDragging || isCurrentSong)) Modifier.border(`in`.melo.ui.theme.BrutalTokens.Border, brutalInk, itemShape)
+                    else Modifier
+                )
                 .clickable(
                     enabled = currentOffsetPx == 0f
                 ) {
@@ -1899,7 +1934,7 @@ fun QueuePlaylistSongItem(
                 },
             shape = itemShape,
             color = backgroundColor,
-            shadowElevation = elevation
+            shadowElevation = if (brutal) 0.dp else elevation
         ) {
             Row(
                 modifier = Modifier.padding(
@@ -1965,13 +2000,13 @@ fun QueuePlaylistSongItem(
                     Column(Modifier.weight(1f)) {
                         Text(
                             song.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            color = if (isCurrentSong) Color.White else Color.White.copy(alpha = 0.92f),
+                            color = if (isCurrentSong) queueInk() else queueInk(0.92f),
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
                             song.displayArtist, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.55f)
+                            color = queueInk(0.55f)
                         )
                     }
 

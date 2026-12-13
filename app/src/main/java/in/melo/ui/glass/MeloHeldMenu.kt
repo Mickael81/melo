@@ -112,7 +112,8 @@ fun MeloHeldMenu(
         val scrim = if (material) androidx.compose.ui.graphics.Color.Transparent else menuScrimColor()
         val insets = WindowInsets.safeDrawing
         var overlayOffset by remember { mutableStateOf(Offset.Zero) }
-        val plateShape = RoundedCornerShape(20.dp)
+        val brutal = `in`.melo.ui.theme.isBrutalDesign()
+        val plateShape = if (brutal) RoundedCornerShape(`in`.melo.ui.theme.BrutalTokens.CornerLarge) else RoundedCornerShape(20.dp)
         val platePadding = if (material) 0.dp else 8.dp
         Layout(
             modifier = Modifier
@@ -138,7 +139,8 @@ fun MeloHeldMenu(
                         .pointerInput(Unit) {}
                         .then(if (onPreviewClick != null) Modifier.clickable(enabled = open) { close(); onPreviewClick() } else Modifier)
                     else Modifier
-                        .then(if (reduceMotion || frost) Modifier else Modifier.shadow(20.dp, plateShape, clip = false))
+                        // Neo-Brutalism's panel casts its own hard shadow; a soft one under it would blur it.
+                        .then(if (reduceMotion || frost || brutal) Modifier else Modifier.shadow(20.dp, plateShape, clip = false))
                         .pointerInput(Unit) {}
                         .meloPopupPanel(plateShape, frost, colors)
                         .then(if (onPreviewClick != null) Modifier.clickable(enabled = open) { close(); onPreviewClick() } else Modifier)

@@ -83,6 +83,24 @@ fun MeloButton(
             if (alertAction != null) MeloButtonStyle.Text else style, containerColor, contentColor)
         return
     }
+    if (alertAction != null && `in`.melo.ui.theme.isBrutalDesign()) {
+        // Neo-Brutalism's alert buttons are its own blocks, side by side: the way out as raised
+        // paper, the confirm in the accent, or in red where it destroys something.
+        val destructive = containerColor == scheme.error || containerColor == scheme.errorContainer
+        val confirm = alertAction == MeloAlertAction.Confirm
+        BrutalButton(
+            text, onClick, modifier.fillMaxWidth(), icon, leadingContent, enabled, MeloButtonSize.Medium,
+            if (confirm || destructive) MeloButtonStyle.Primary else MeloButtonStyle.Tonal,
+            containerColor = when {
+                destructive -> scheme.error
+                confirm && style == MeloButtonStyle.Primary -> containerColor
+                else -> null
+            },
+            contentColor = if (destructive) scheme.onError else null,
+            interactionSource = interactionSource,
+        )
+        return
+    }
     if (alertAction != null) {
         // In an alert's button row the button is the word alone; a destructive one keeps its red.
         val ink = when {

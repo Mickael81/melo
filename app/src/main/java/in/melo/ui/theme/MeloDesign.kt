@@ -142,6 +142,53 @@ fun meloSmoothShape(radius: Dp, smoothnessPercent: Int = 60): androidx.compose.u
     else if (MeloDesign.brutal) BrutalTokens.shape(radius)
     else racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape(radius, smoothnessPercent)
 
+/**
+ * Melo's squircle with a radius of its own at each corner, taking the same arguments as the
+ * library's AbsoluteSmoothCornerShape so it drops in where one was. Under Neo-Brutalism it is a
+ * plain rounded shape whose corners snap to the theme's steps ([BrutalTokens.snap]), a corner
+ * Melo made round staying round; otherwise it is the squircle itself, unchanged. (Callers keep
+ * their own Google branch: Google's stand-ins differ from place to place.)
+ */
+fun meloSquircle(
+    cornerRadiusTL: Dp = 0.dp,
+    smoothnessAsPercentTL: Int = 60,
+    cornerRadiusTR: Dp = 0.dp,
+    smoothnessAsPercentTR: Int = 60,
+    cornerRadiusBR: Dp = 0.dp,
+    smoothnessAsPercentBR: Int = 60,
+    cornerRadiusBL: Dp = 0.dp,
+    smoothnessAsPercentBL: Int = 60,
+): androidx.compose.ui.graphics.Shape =
+    if (MeloDesign.brutal) {
+        androidx.compose.foundation.shape.AbsoluteRoundedCornerShape(
+            topLeft = brutalCornerSize(cornerRadiusTL),
+            topRight = brutalCornerSize(cornerRadiusTR),
+            bottomRight = brutalCornerSize(cornerRadiusBR),
+            bottomLeft = brutalCornerSize(cornerRadiusBL),
+        )
+    } else {
+        racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape(
+            cornerRadiusTL = cornerRadiusTL,
+            smoothnessAsPercentTL = smoothnessAsPercentTL,
+            cornerRadiusTR = cornerRadiusTR,
+            smoothnessAsPercentTR = smoothnessAsPercentTR,
+            cornerRadiusBR = cornerRadiusBR,
+            smoothnessAsPercentBR = smoothnessAsPercentBR,
+            cornerRadiusBL = cornerRadiusBL,
+            smoothnessAsPercentBL = smoothnessAsPercentBL,
+        )
+    }
+
+/** [meloSquircle] with one radius at every corner. */
+fun meloSquircle(cornerRadius: Dp, smoothnessAsPercent: Int = 60): androidx.compose.ui.graphics.Shape =
+    meloSquircle(cornerRadius, smoothnessAsPercent, cornerRadius, smoothnessAsPercent,
+        cornerRadius, smoothnessAsPercent, cornerRadius, smoothnessAsPercent)
+
+/** One corner of a Neo-Brutalism shape: half the side where Melo made it round, else snapped. */
+internal fun brutalCornerSize(melo: Dp): androidx.compose.foundation.shape.CornerSize =
+    if (melo >= BrutalTokens.RoundFrom) androidx.compose.foundation.shape.CornerSize(50)
+    else androidx.compose.foundation.shape.CornerSize(BrutalTokens.snap(melo))
+
 /** A text size Melo set by eye; under Google, the size of [role] in Material's type scale. */
 @Composable
 @ReadOnlyComposable

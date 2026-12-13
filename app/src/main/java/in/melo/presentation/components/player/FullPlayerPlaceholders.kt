@@ -449,7 +449,7 @@ internal fun ControlsPlaceholder(color: Color, onColor: Color) {
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    shape = (if (`in`.melo.ui.theme.MeloDesign.material) `in`.melo.ui.theme.materialCornerShape(rowCorners) else AbsoluteSmoothCornerShape(
+                    shape = (if (`in`.melo.ui.theme.MeloDesign.material) `in`.melo.ui.theme.materialCornerShape(rowCorners) else `in`.melo.ui.theme.meloSquircle(
                         cornerRadiusTL = rowCorners,
                         smoothnessAsPercentTR = 60,
                         cornerRadiusBL = rowCorners,

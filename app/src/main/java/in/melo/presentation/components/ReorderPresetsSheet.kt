@@ -224,7 +224,23 @@ fun ReorderPresetsSheet(
                     },
                     contentWindowInsets = WindowInsets.systemBars,
                     floatingActionButton = {
-                        MediumExtendedFloatingActionButton(
+                        if (`in`.melo.ui.theme.isBrutalDesign()) {
+                            // Neo-Brutalism has no floating soft-shadow button: the done action is
+                            // its own accent block with the ink border and the hard shadow.
+                            MeloButton(
+                                text = stringResource(R.string.common_done),
+                                onClick = {
+                                    scope.launch {
+                                        val newPinnedNames = localItems.filter { it.isPinned }.map { it.preset.name }
+                                        onSave(newPinnedNames)
+                                        onDismiss()
+                                    }
+                                },
+                                modifier = Modifier.padding(end = 12.dp),
+                                icon = MeloIcons.Check,
+                                style = MeloButtonStyle.Primary,
+                            )
+                        } else MediumExtendedFloatingActionButton(
                             modifier = Modifier.padding(end = 12.dp),
                             onClick = {
                                 scope.launch {
@@ -278,7 +294,7 @@ fun ReorderPresetsSheet(
                                 items(localItems, key = { it.preset.name }) { item ->
                                     ReorderableItem(reorderableState, key = item.preset.name) { isDragging ->
                                         val elevation = if (isDragging) 8.dp else 0.dp
-                                        val itemShape = (if (`in`.melo.ui.theme.MeloDesign.material) `in`.melo.ui.theme.materialCornerShape(20.dp) else AbsoluteSmoothCornerShape(
+                                        val itemShape = (if (`in`.melo.ui.theme.MeloDesign.material) `in`.melo.ui.theme.materialCornerShape(20.dp) else `in`.melo.ui.theme.meloSquircle(
                                             cornerRadiusTR = 20.dp,
                                             smoothnessAsPercentTL = 60,
                                             cornerRadiusTL = 20.dp,

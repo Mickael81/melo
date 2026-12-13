@@ -129,7 +129,10 @@ internal fun UnifiedPlayerQueueLayer(
                 .height(screenHeight)
                 .graphicsLayer { alpha = queueShown() }
             val artwork = infrequentPlayerState.currentSong?.albumArtUriString
-            if (queueSettings.playerBackdropStyle == `in`.melo.data.preferences.AppSettings.BACKDROP_MESH) {
+            if (`in`.melo.ui.theme.isBrutalDesign()) {
+                // Neo-Brutalism's player is plain paper, so its queue is the same sheet of it.
+                Box(backdropModifier.background(albumColorScheme.primaryContainer))
+            } else if (queueSettings.playerBackdropStyle == `in`.melo.data.preferences.AppSettings.BACKDROP_MESH) {
                 `in`.melo.presentation.components.player.PlayerMeshBackdrop(artwork, backdropModifier)
             } else {
                 `in`.melo.presentation.components.player.PlayerArtworkBackdrop(artwork, backdropModifier)

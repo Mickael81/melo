@@ -61,14 +61,14 @@ internal fun QueueAutoplaySection(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(MeloIcons.Infinity, null, tint = Color.White.copy(alpha = 0.75f), modifier = Modifier.size(18.dp))
+            Icon(MeloIcons.Infinity, null, tint = queueInk(0.75f), modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.queue_autoplay_title), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(stringResource(R.string.queue_autoplay_title), style = MaterialTheme.typography.titleMedium, color = queueInk())
                 Text(
                     stringResource(R.string.queue_autoplay_description),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.55f),
+                    color = queueInk(0.55f),
                 )
             }
             `in`.melo.ui.glass.MeloSwitch(checked = enabled, onCheckedChange = onToggle)
@@ -80,11 +80,17 @@ internal fun QueueAutoplaySection(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(styles, key = { it.id }) { style ->
-                    FilterChip(
-                        selected = style.id == (AutoplayStyles.shownId(styles) ?: shown),
-                        onClick = { onStyle(style.id) },
-                        label = { Text(style.label) },
-                    )
+                    val selected = style.id == (AutoplayStyles.shownId(styles) ?: shown)
+                    // Neo-Brutalism's chips are its outlined stickers, as on Search and Library.
+                    if (`in`.melo.ui.theme.isBrutalDesign()) {
+                        MeloChip(label = style.label, selected = selected, onClick = { onStyle(style.id) })
+                    } else {
+                        FilterChip(
+                            selected = selected,
+                            onClick = { onStyle(style.id) },
+                            label = { Text(style.label) },
+                        )
+                    }
                 }
             }
         }

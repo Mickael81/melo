@@ -74,6 +74,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import `in`.melo.ui.theme.artworkOutline
+import `in`.melo.ui.theme.brutalShadow
+import androidx.compose.ui.composed
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
@@ -142,6 +144,13 @@ internal const val SPEED_DIAL_MAX_PAGES = 3
 private val SPEED_DIAL_GAP = 8.dp
 private val SPEED_DIAL_EDGE = 16.dp
 private val SPEED_DIAL_SHAPE get() = androidx.compose.foundation.shape.RoundedCornerShape(MeloLayout.CornerControl)
+
+/** Neo-Brutalism lifts each dial tile on the hard shadow its shelf cards cast; elsewhere nothing. */
+private fun Modifier.dialShadow(): Modifier = composed {
+    if (`in`.melo.ui.theme.isBrutalDesign()) {
+        brutalShadow(SPEED_DIAL_SHAPE, MaterialTheme.colorScheme.outline, `in`.melo.ui.theme.BrutalTokens.Shadow)
+    } else this
+}
 /** A short page shrinks the square tiles, to no less than this much of a third of the width. */
 private const val SPEED_DIAL_MIN_SCALE = 0.8f
 
@@ -796,6 +805,7 @@ private fun SpeedDialTile(
                 }
             }
             .homePress(interactions, SPEED_DIAL_SHAPE)
+            .dialShadow()
             // Ahead of the clip, so a hold records the tile as drawn, corners and all, for the menu it lifts into.
             .longPressMenuClickable(
                 onClick = {
@@ -951,11 +961,14 @@ private fun HistoryDialTile(modifier: Modifier, tileStyle: String, showLabel: Bo
     val description = stringResource(R.string.home_speed_dial_history_description)
     val interactions = remember { MutableInteractionSource() }
     val labelStyle = MaterialTheme.typography.labelLarge
+    // Neo-Brutalism: raised paper with the clock in ink, where the other designs use dark glass.
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
     Box(
         modifier = modifier
             .homePress(interactions, SPEED_DIAL_SHAPE)
+            .dialShadow()
             .clip(SPEED_DIAL_SHAPE)
-            .background(Color(0xFF141414).copy(alpha = 0.5f))
+            .background(if (brutal) MaterialTheme.colorScheme.surfaceContainer else Color(0xFF141414).copy(alpha = 0.5f))
             .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "$label. $description" },
     ) {
@@ -963,14 +976,14 @@ private fun HistoryDialTile(modifier: Modifier, tileStyle: String, showLabel: Bo
             MeloIcons.History,
             contentDescription = null,
             modifier = Modifier.align(Alignment.Center).fillMaxSize(0.36f),
-            tint = Color.White.copy(alpha = 0.85f),
+            tint = if (brutal) MaterialTheme.colorScheme.onSurface else Color.White.copy(alpha = 0.85f),
         )
         if (showLabel) {
             Text(
                 text = label,
                 modifier = Modifier.align(Alignment.BottomStart).padding(DialLabelPadding),
                 style = labelStyle.copy(fontSize = (labelStyle.fontSize.value - 2f).sp),
-                color = Color.White,
+                color = if (brutal) MaterialTheme.colorScheme.onSurface else Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1001,6 +1014,7 @@ private fun LuckyDiceTile(modifier: Modifier, tileStyle: String, onRoll: () -> J
     Box(
         modifier = modifier
             .homePress(interactions, SPEED_DIAL_SHAPE)
+            .dialShadow()
             .clip(SPEED_DIAL_SHAPE)
             .background(look.ground)
             .clickable(interactionSource = interactions, indication = null, role = Role.Button) {

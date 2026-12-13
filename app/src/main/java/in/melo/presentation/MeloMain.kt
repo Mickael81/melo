@@ -512,7 +512,7 @@ fun MeloMain(model: MeloModel, pendingSharedLink: String? = null, onSharedLinkHa
                                     NavBarStyle.FULL_WIDTH -> 0.dp
                                     else -> animatedNavBarCornerRadius.value
                                 }
-                                shape = navBarShapeCache.get(this, topDp.toPx(), bottomDp.toPx(), useSmoothCorners)
+                                shape = navBarShapeCache.get(this, topDp.toPx(), bottomDp.toPx(), useSmoothCorners && !`in`.melo.ui.theme.MeloDesign.brutal)
                                 clip = true
                                 shadowElevation = navBarElevationPx
                             },

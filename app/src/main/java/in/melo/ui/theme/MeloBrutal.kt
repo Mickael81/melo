@@ -132,6 +132,63 @@ fun brutalPlayerScheme(dark: Boolean): ColorScheme = brutalColorScheme(dark).let
     it.copy(primaryContainer = it.background, onPrimaryContainer = it.onBackground)
 }
 
+/**
+ * The player page coloured from the song's cover, as Melo, Apple and Google colour theirs: the
+ * cover scheme's [ColorScheme.primaryContainer] (a soft tone of the cover in light mode, a deep
+ * one in dark) becomes the page, and everything drawn on it takes the Neo-Brutalism ink that
+ * reads best there: black ink on a light page, cream on a dark one. Borders, shadows and the
+ * accent play button stay the theme's own, so it still looks like Neo-Brutalism. A cover whose
+ * tone sits in the middle, where neither ink would read well, is lightened or darkened until the
+ * ink reaches [BrutalMinPageContrast].
+ */
+fun brutalAlbumPlayerScheme(album: ColorScheme): ColorScheme {
+    val page = brutalReadablePage(album.primaryContainer)
+    val lightPage = brutalPageInk(page) == BrutalPalette.Ink
+    val base = brutalColorScheme(dark = !lightPage)
+    return base.copy(
+        primaryContainer = page,
+        onPrimaryContainer = brutalPageInk(page),
+        background = page,
+        onBackground = brutalPageInk(page),
+    )
+}
+
+/** The ink for a player page: black ink or cream, whichever stands out more against [page]. */
+fun brutalPageInk(page: Color): Color {
+    val opaque = page.copy(alpha = 1f)
+    return if (contrastRatio(BrutalPalette.Ink, opaque) >= contrastRatio(BrutalPalette.NightInk, opaque)) {
+        BrutalPalette.Ink
+    } else {
+        BrutalPalette.NightInk
+    }
+}
+
+/** How far the page ink must stand out from a cover-coloured page: WCAG's level for body text. */
+const val BrutalMinPageContrast = 4.5f
+
+/**
+ * [page] moved just far enough towards white or black, away from its ink, that the ink reaches
+ * [BrutalMinPageContrast]. Most covers already do, and keep their colour exactly.
+ */
+fun brutalReadablePage(page: Color): Color {
+    var shade = page.copy(alpha = 1f)
+    val ink = brutalPageInk(shade)
+    val towards = if (ink == BrutalPalette.Ink) Color.White else Color.Black
+    var step = 0
+    while (contrastRatio(ink, shade) < BrutalMinPageContrast && step < 20) {
+        shade = androidx.compose.ui.graphics.lerp(shade, towards, 0.1f)
+        step++
+    }
+    return shade
+}
+
+/** The WCAG contrast ratio between two opaque colours, from 1 to 21. */
+internal fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance()
+    val lb = b.luminance()
+    return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
+}
+
 /** The mini player: a bright yellow bar with ink, in light and dark alike. */
 fun brutalMiniPlayerScheme(): ColorScheme = BrutalLightColorScheme.copy(
     surface = BrutalPalette.Yellow,

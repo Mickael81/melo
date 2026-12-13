@@ -55,6 +55,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import `in`.melo.ui.theme.brutalBox
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -379,6 +380,26 @@ private fun CardIcon(icon: androidx.compose.ui.graphics.vector.ImageVector) {
 private fun PrimaryButton(label: String, onClick: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
     val ink = if (primary.luminance() > 0.5f) Color.Black else Color.White
+    if (`in`.melo.ui.theme.isBrutalDesign()) {
+        // Neo-Brutalism: the accent block with the ink border and the hard shadow it sinks into.
+        val fill = MaterialTheme.colorScheme.primaryContainer
+        val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(PRIMARY_BUTTON_HEIGHT)
+                .brutalBox(RoundedCornerShape(`in`.melo.ui.theme.BrutalTokens.Corner), fill, interactionSource = press)
+                .clickable(interactionSource = press, indication = null, role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = MeloTextSize.Title, fontWeight = FontWeight.Bold),
+                color = `in`.melo.ui.theme.brutalContentOn(fill),
+            )
+        }
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()

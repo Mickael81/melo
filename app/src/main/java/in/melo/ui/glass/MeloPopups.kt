@@ -623,7 +623,7 @@ fun MeloAlertDialog(
                     LocalTextStyle provides MaterialTheme.typography.bodyLarge.copy(
                         fontSize = MeloTextSize.Title,
                         lineHeight = 22.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = if (`in`.melo.ui.theme.isBrutalDesign()) FontWeight.Bold else FontWeight.SemiBold,
                         textAlign = TextAlign.Center,
                     ),
                 ) {
@@ -641,6 +641,24 @@ fun MeloAlertDialog(
                     Box(Modifier.weight(1f, fill = false).fillMaxWidth()) { text() }
                 }
             }
+        }
+        if (`in`.melo.ui.theme.isBrutalDesign()) {
+            // Neo-Brutalism: the two buttons as blocks side by side under the text, no hairlines.
+            Row(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (dismissButton != null) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        CompositionLocalProvider(LocalMeloAlertAction provides MeloAlertAction.Dismiss) { dismissButton() }
+                    }
+                }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    CompositionLocalProvider(LocalMeloAlertAction provides MeloAlertAction.Confirm) { confirmButton() }
+                }
+            }
+            return@MeloDialogFrame
         }
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(colors.separator))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

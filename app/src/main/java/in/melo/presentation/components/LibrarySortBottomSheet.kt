@@ -398,7 +398,7 @@ internal fun LibrarySheetToggleCard(
             .fillMaxWidth()
             .padding(horizontal = 0.dp)
             .clip(
-                (if (`in`.melo.ui.theme.MeloDesign.material) `in`.melo.ui.theme.materialCornerShape(boxCornerRadius) else AbsoluteSmoothCornerShape(
+                (if (`in`.melo.ui.theme.MeloDesign.material) `in`.melo.ui.theme.materialCornerShape(boxCornerRadius) else `in`.melo.ui.theme.meloSquircle(
                     cornerRadiusBL = boxCornerRadius,
                     smoothnessAsPercentBR = 60,
                     cornerRadiusTR = boxCornerRadius,

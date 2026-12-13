@@ -8,9 +8,6 @@
  */
 package `in`.melo.presentation.components.player
 
-import `in`.melo.ui.theme.brutalSurface
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.res.stringResource
@@ -21,10 +18,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -389,18 +382,10 @@ internal fun EfficientSlider(
         )
         return
     }
-    if (`in`.melo.ui.theme.isBrutalDesign()) {
-        BrutalSeekBar(
-            valueState = valueState,
-            onValueChange = onValueChangeWithHaptics,
-            onValueCommit = onValueCommit,
-            interactionSource = interactionSource,
-            trackEdgePadding = trackEdgePadding,
-        )
-        return
-    }
     // A thin bar with no thumb that swells under the finger (thumbColor and isPlaying are
-    // kept in the signature for callers but the bar has no thumb and no wave to drive).
+    // kept in the signature for callers but the bar has no thumb and no wave to drive). Under
+    // Neo-Brutalism the scrubber draws the theme's chunky outlined bar and knob itself, keeping
+    // the AutoMix window and blend pulse.
     MeloScrubber(
         value = { valueState.value },
         onValueChange = onValueChangeWithHaptics,
@@ -492,95 +477,6 @@ private fun MaterialSeekBar(
             .semantics { contentDescription = label },
     )
 }
-
-/**
- * Neo-Brutalism's seek bar: a chunky pill track outlined in ink on a small hard shadow, filled
- * with the accent colour up to the playhead, and a round paper knob outlined in ink that grows a
- * little under the finger. Built on Material 3's slider, so dragging, tapping and accessibility
- * (the position is read out and adjustable) work as they do elsewhere.
- */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-@Composable
-private fun BrutalSeekBar(
-    valueState: androidx.compose.runtime.State<Float>,
-    onValueChange: (Float) -> Unit,
-    onValueCommit: (Float) -> Unit,
-    interactionSource: MutableInteractionSource,
-    trackEdgePadding: Dp,
-) {
-    val scheme = LocalMaterialTheme.current
-    val ink = scheme.outline
-    val fill = scheme.primary
-    val ground = scheme.surfaceContainer
-    val label = androidx.compose.ui.res.stringResource(`in`.melo.R.string.lyrics_playback_position)
-    val latestChange by androidx.compose.runtime.rememberUpdatedState(onValueChange)
-    val latestCommit by androidx.compose.runtime.rememberUpdatedState(onValueCommit)
-    val state = remember { androidx.compose.material3.SliderState(value = valueState.value.coerceIn(0f, 1f)) }
-    androidx.compose.runtime.LaunchedEffect(state) {
-        androidx.compose.runtime.snapshotFlow { valueState.value }.collect {
-            if (!state.isDragging) state.value = it.coerceIn(0f, 1f)
-        }
-    }
-    val dragged by interactionSource.collectIsDraggedAsState()
-    val pressed by interactionSource.collectIsPressedAsState()
-    val knob by androidx.compose.animation.core.animateDpAsState(
-        if (dragged || pressed) BrutalSeekKnobHeld else BrutalSeekKnob,
-        androidx.compose.animation.core.tween(`in`.melo.ui.theme.BrutalTokens.PressMillis * 2),
-        label = "brutalKnob",
-    )
-    androidx.compose.material3.Slider(
-        state = state,
-        onValueChange = { state.value = it; latestChange(it) },
-        onValueChangeFinished = { latestCommit(state.value) },
-        interactionSource = interactionSource,
-        thumb = {
-            Box(
-                Modifier.size(BrutalSeekKnobHeld),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier
-                        .size(knob)
-                        .brutalSurface(
-                            shape = androidx.compose.foundation.shape.CircleShape,
-                            fill = ground,
-                            borderColor = ink,
-                            shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall,
-                        )
-                )
-            }
-        },
-        track = { sliderState ->
-            val pill = androidx.compose.foundation.shape.CircleShape
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(BrutalSeekTrack)
-                    .brutalSurface(
-                        shape = pill,
-                        fill = ground,
-                        borderColor = ink,
-                        shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall,
-                    )
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(sliderState.value.coerceIn(0f, 1f))
-                        .fillMaxHeight()
-                        .background(fill)
-                )
-            }
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = trackEdgePadding)
-            .semantics { contentDescription = label },
-    )
-}
-
-private val BrutalSeekTrack = 12.dp
-private val BrutalSeekKnob = 20.dp
-private val BrutalSeekKnobHeld = 26.dp
 
 @Composable
 internal fun EfficientTimeLabels(
