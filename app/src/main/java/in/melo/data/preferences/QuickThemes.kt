@@ -17,11 +17,15 @@ package `in`.melo.data.preferences
  * - Google: Material 3 / Material You. The whole app switches to Material's design (see
  *   [`in`.melo.ui.theme.MeloDesign]): the wallpaper's colours, light or dark with the phone,
  *   solid Material surfaces, the wavy progress bar and Material's full-width navigation bar.
+ * - Neo-Brutalism: the whole app switches to the Neo-Brutalism design (thick ink borders, hard
+ *   shadows, bright accents on warm paper), light, solid surfaces, the flat progress bar drawn as a
+ *   chunky outlined track, and the floating tab bar.
  */
 enum class QuickTheme(val key: String) {
     MELO("melo"),
     APPLE("apple"),
     GOOGLE("google"),
+    NEO_BRUTALISM("brutalism"),
     ;
 
     companion object {
@@ -71,6 +75,16 @@ object QuickThemes {
             playerProgressStyle = AppSettings.PROGRESS_WAVE,
             homeDialTileStyle = AppSettings.DIAL_TILE_STYLE_PLAIN,
             navBarStyle = NavBarStyle.FULL_WIDTH,
+            playerBackdropStyle = AppSettings.BACKDROP_BLEND,
+        )
+        QuickTheme.NEO_BRUTALISM -> QuickThemeValues(
+            designSystem = AppSettings.DESIGN_BRUTAL,
+            themeMode = AppSettings.THEME_LIGHT,
+            surfaceStyle = "solid",
+            ambientBackground = false,
+            playerProgressStyle = AppSettings.PROGRESS_PLAIN,
+            homeDialTileStyle = AppSettings.DIAL_TILE_STYLE_PLAIN,
+            navBarStyle = NavBarStyle.DEFAULT,
             playerBackdropStyle = AppSettings.BACKDROP_BLEND,
         )
     }

@@ -379,6 +379,7 @@ private fun AppearanceSettings(model: MeloModel, navController: NavHostControlle
                 put(`in`.melo.data.preferences.QuickTheme.MELO.key, stringResource(R.string.settings_quick_theme_melo))
                 put(`in`.melo.data.preferences.QuickTheme.APPLE.key, stringResource(R.string.settings_quick_theme_apple))
                 put(`in`.melo.data.preferences.QuickTheme.GOOGLE.key, stringResource(R.string.settings_quick_theme_google))
+                put(`in`.melo.data.preferences.QuickTheme.NEO_BRUTALISM.key, stringResource(R.string.settings_quick_theme_brutalism))
                 if (quickTheme == null) put(QUICK_THEME_CUSTOM, stringResource(R.string.settings_quick_theme_custom))
             }
             ThemeSelectorItem(
@@ -424,7 +425,8 @@ private fun AppearanceSettings(model: MeloModel, navController: NavHostControlle
             SwitchSettingItem(stringResource(R.string.settings_disable_blur_all_over_title), stringResource(R.string.settings_disable_blur_all_over_subtitle), s.disableBlur, { v -> update { it.copy(disableBlur = v) } }, leadingIcon = { Icon(MeloIcons.BlurOff, null, tint = MaterialTheme.colorScheme.secondary) })
         }
         SettingsSection(title = stringResource(R.string.settings_now_playing_section)) {
-            ThemeSelectorItem(
+            val playerColours = DesignSettings.showsPlayerColours(s.designSystem)
+            if (playerColours) ThemeSelectorItem(
                 label = stringResource(R.string.settings_player_theme_title),
                 description = stringResource(R.string.settings_player_theme_subtitle),
                 options = mapOf(
@@ -435,7 +437,7 @@ private fun AppearanceSettings(model: MeloModel, navController: NavHostControlle
                 onSelectionChanged = { key -> update { it.copy(playerTheme = key) } },
                 leadingIcon = { Icon(MeloIcons.PlayCircle, null, tint = MaterialTheme.colorScheme.secondary) },
             )
-            ThemeSelectorItem(
+            if (playerColours) ThemeSelectorItem(
                 label = stringResource(R.string.settings_album_art_palette_title),
                 description = stringResource(R.string.settings_album_art_palette_subtitle),
                 options = AlbumArtPaletteStyle.entries.associate { it.storageKey to it.label },
@@ -443,7 +445,7 @@ private fun AppearanceSettings(model: MeloModel, navController: NavHostControlle
                 onSelectionChanged = { key -> update { it.copy(palette = key) } },
                 leadingIcon = { Icon(MeloIcons.Artwork, null, tint = MaterialTheme.colorScheme.secondary) },
             )
-            SwitchSettingItem(
+            if (playerColours) SwitchSettingItem(
                 stringResource(R.string.settings_player_artwork_gradient_title),
                 stringResource(R.string.settings_player_artwork_gradient_subtitle),
                 s.playerArtworkGradient,
@@ -491,7 +493,7 @@ private fun AppearanceSettings(model: MeloModel, navController: NavHostControlle
                 { value -> update { it.copy(albumCoverMix = value) } },
                 leadingIcon = { Icon(MeloIcons.Album, null, tint = MaterialTheme.colorScheme.secondary) },
             )
-            if (s.playerArtworkGradient) {
+            if (playerColours && s.playerArtworkGradient) {
                 ThemeSelectorItem(
                     label = stringResource(R.string.settings_player_backdrop_title),
                     description = stringResource(R.string.settings_player_backdrop_subtitle),
@@ -504,7 +506,7 @@ private fun AppearanceSettings(model: MeloModel, navController: NavHostControlle
                     leadingIcon = { Icon(MeloIcons.Backdrop, null, tint = MaterialTheme.colorScheme.secondary) },
                 )
             }
-            ThemeSelectorItem(
+            if (DesignSettings.progressStyles(s.designSystem).size > 1) ThemeSelectorItem(
                 label = stringResource(R.string.settings_player_progress_title),
                 description = stringResource(R.string.settings_player_progress_subtitle),
                 options = mapOf(

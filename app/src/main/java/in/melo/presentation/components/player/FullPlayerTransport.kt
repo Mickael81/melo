@@ -63,6 +63,7 @@ import `in`.melo.presentation.viewmodel.PlayerSheetState
 import kotlinx.collections.immutable.ImmutableList
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 import `in`.melo.presentation.components.ToggleSegmentButton
+import `in`.melo.ui.theme.brutalSurface
 
 // The transport: play, pause and skip, the toggle row under them, and the skip prediction for the cover carousel.
 // Split out of FullPlayerContent.kt; behaviour unchanged.
@@ -212,6 +213,7 @@ private const val PLAYER_FROST_BLUR_DP = 20f
 @Composable
 internal fun Modifier.playerDockGlass(shape: Shape, dark: Boolean, veil: Color = Color.Transparent): Modifier {
     if (`in`.melo.ui.theme.isMaterialDesign()) return this.materialPlayerContainer(shape, dark, veil)
+    if (`in`.melo.ui.theme.isBrutalDesign()) return this.brutalPlayerContainer(shape)
     val backdrop = LocalPlayerGlassBackdrop.current
     val edge = surfaceEdgeColor(dark)
     when (controlSurfaceStyle()) {
@@ -277,6 +279,21 @@ private fun Modifier.materialPlayerContainer(shape: Shape, dark: Boolean, veil: 
     return this.clip(shape).background(fill, shape)
 }
 
+/**
+ * Neo-Brutalism's player buttons: a solid raised block on the paper, outlined in ink with a small
+ * hard shadow, like a key on a physical device.
+ */
+@Composable
+private fun Modifier.brutalPlayerContainer(shape: Shape): Modifier {
+    val scheme = LocalMaterialTheme.current
+    return this.brutalSurface(
+        shape = shape,
+        fill = scheme.surfaceContainer,
+        borderColor = scheme.outline,
+        shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall,
+    )
+}
+
 /** Slightly see-through, so the album colours behind the player still tint the buttons. */
 private const val MATERIAL_PLAYER_CONTAINER_ALPHA = 0.88f
 
@@ -312,11 +329,14 @@ private fun BottomToggleRow(
 ) {
     val isFavorite = isFavoriteProvider()
     val rowCorners = 60.dp
-    val material = `in`.melo.ui.theme.isMaterialDesign()
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    // Neo-Brutalism draws the row as one outlined pill, as round as Google's.
+    val material = `in`.melo.ui.theme.isMaterialDesign() || brutal
     // Under Google the row sits on a tonal container, so its idle buttons need no fill of their own.
     val onGlass = !material && LocalPlayerGlassBackdrop.current != null
     val inactiveBg = if (onGlass || material) Color.Transparent else LocalMaterialTheme.current.onSurface.copy(alpha = 0.07f)
     val inactiveContentColor = when {
+        brutal -> LocalMaterialTheme.current.onSurface
         material -> LocalMaterialTheme.current.onSurfaceVariant
         onGlass -> rememberPlayerInk()
         else -> LocalMaterialTheme.current.onSurface

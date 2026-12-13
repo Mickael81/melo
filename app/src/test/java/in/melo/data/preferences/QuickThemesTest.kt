@@ -84,4 +84,48 @@ class QuickThemesTest {
         for (theme in QuickTheme.entries) assertEquals(theme, QuickTheme.of(theme.key))
         assertNull(QuickTheme.of("custom"))
     }
+
+    @Test fun theNeoBrutalismThemeTurnsOnTheBrutalDesign() {
+        val brutal = QuickThemes.apply(AppSettings(), QuickTheme.NEO_BRUTALISM)
+        assertEquals(AppSettings.DESIGN_BRUTAL, brutal.designSystem)
+        assertEquals(AppSettings.THEME_LIGHT, brutal.themeMode)
+        assertEquals(false, brutal.ambientBackground)
+        assertEquals(QuickTheme.NEO_BRUTALISM, QuickThemes.matching(brutal))
+    }
+
+    @Test fun theNeoBrutalismThemeSurvivesSavingAndReloading() {
+        val brutal = QuickThemes.apply(AppSettings(), QuickTheme.NEO_BRUTALISM)
+        val restored = AppSettings.fromJson(JSONObject(brutal.toJson().toString()))
+        assertEquals(AppSettings.DESIGN_BRUTAL, restored.designSystem)
+        assertEquals(QuickTheme.NEO_BRUTALISM, QuickThemes.matching(restored))
+    }
+
+    @Test fun neoBrutalismInDarkIsKeptToo() {
+        // Changing the light/dark setting leaves the preset (shown as Custom) but keeps the design.
+        val dark = QuickThemes.apply(AppSettings(), QuickTheme.NEO_BRUTALISM).copy(themeMode = AppSettings.THEME_DARK)
+        val restored = AppSettings.fromJson(JSONObject(dark.toJson().toString()))
+        assertEquals(AppSettings.DESIGN_BRUTAL, restored.designSystem)
+        assertEquals(AppSettings.THEME_DARK, restored.themeMode)
+        assertNull(QuickThemes.matching(restored))
+    }
+
+    @Test fun leavingNeoBrutalismRestoresEachThemesOwnDesign() {
+        val brutal = QuickThemes.apply(AppSettings(), QuickTheme.NEO_BRUTALISM)
+        val expected = mapOf(
+            QuickTheme.MELO to AppSettings.DESIGN_MELO,
+            QuickTheme.APPLE to AppSettings.DESIGN_MELO,
+            QuickTheme.GOOGLE to AppSettings.DESIGN_MATERIAL,
+        )
+        for ((theme, design) in expected) {
+            val back = QuickThemes.apply(brutal, theme)
+            assertEquals(design, back.designSystem)
+            assertEquals(theme, QuickThemes.matching(back))
+        }
+    }
+
+    @Test fun theOtherThemesAreUnchangedByNeoBrutalism() {
+        assertEquals(AppSettings.DESIGN_MELO, QuickThemes.apply(AppSettings(), QuickTheme.MELO).designSystem)
+        assertEquals(AppSettings.DESIGN_MELO, QuickThemes.apply(AppSettings(), QuickTheme.APPLE).designSystem)
+        assertEquals(AppSettings.DESIGN_MATERIAL, QuickThemes.apply(AppSettings(), QuickTheme.GOOGLE).designSystem)
+    }
 }

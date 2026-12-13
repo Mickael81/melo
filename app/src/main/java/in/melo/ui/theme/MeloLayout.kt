@@ -99,7 +99,11 @@ object MeloLayout {
     val CornerMenu: Dp get() = pick(26.dp, MaterialShapeScale.Large)
     val CornerSheet: Dp get() = pick(28.dp, MaterialShapeScale.ExtraLarge)
 
-    private fun pick(melo: Dp, material: Dp): Dp = if (MeloDesign.material) material else melo
+    private fun pick(melo: Dp, material: Dp): Dp = when {
+        MeloDesign.material -> material
+        MeloDesign.brutal -> BrutalTokens.snap(melo)
+        else -> melo
+    }
 
     private class ShapeSet(
         val smallArtwork: RoundedCornerShape, val artwork: RoundedCornerShape, val card: RoundedCornerShape,
@@ -120,7 +124,19 @@ object MeloLayout {
         sheet = RoundedCornerShape(topStart = MaterialShapeScale.ExtraLarge, topEnd = MaterialShapeScale.ExtraLarge),
     )
 
-    private val shapes: ShapeSet get() = if (MeloDesign.material) materialShapes else meloShapes
+    private val brutalShapes = ShapeSet(
+        smallArtwork = RoundedCornerShape(BrutalTokens.CornerSmall),
+        artwork = RoundedCornerShape(BrutalTokens.CornerSmall),
+        card = RoundedCornerShape(BrutalTokens.Corner),
+        panel = RoundedCornerShape(BrutalTokens.CornerLarge),
+        sheet = RoundedCornerShape(topStart = BrutalTokens.CornerLarge, topEnd = BrutalTokens.CornerLarge),
+    )
+
+    private val shapes: ShapeSet get() = when {
+        MeloDesign.material -> materialShapes
+        MeloDesign.brutal -> brutalShapes
+        else -> meloShapes
+    }
 
     val SmallArtworkShape: RoundedCornerShape get() = shapes.smallArtwork
     val ArtworkShape: RoundedCornerShape get() = shapes.artwork
@@ -181,4 +197,6 @@ object MeloLayout {
  */
 @Composable
 fun Modifier.artworkOutline(shape: Shape = MeloLayout.ArtworkShape, width: Dp = 1.dp): Modifier =
-    border(width, MaterialTheme.colorScheme.artworkOutline, shape)
+    // Neo-Brutalism frames every cover in the ink border.
+    if (isBrutalDesign()) border(BrutalTokens.Border, brutalInk(), shape)
+    else border(width, MaterialTheme.colorScheme.artworkOutline, shape)

@@ -143,6 +143,7 @@ class MainActivity : ComponentActivity() {
             } else null
             // In the Material design, Vibrant follows the phone's light or dark with the song's Material scheme.
             val themeDark = if (material && settings.themeMode == AppSettings.THEME_VIBRANT) isSystemInDarkTheme() else dark
+            val brutal = design == `in`.melo.ui.theme.MeloDesign.BRUTAL
             MeloTheme(darkTheme = themeDark, vibrantAccent = vibrantAccent, design = design, songScheme = songScheme) {
                 val qualityRevision by model.ui.qualityRevision.collectAsStateWithLifecycle()
                 val quality = remember(settings.showQualityInLists, qualityRevision) {
@@ -163,7 +164,8 @@ class MainActivity : ComponentActivity() {
                 }
                 CompositionLocalProvider(
                     // Material surfaces are solid: no glass or frost in the Material design.
-                    `in`.melo.sharedui.theme.LocalSurfaceStyle provides if (material) `in`.melo.sharedui.theme.SurfaceStyle.Solid
+                    // Neo-Brutalism is solid paper too: no glass, frost or blur.
+                    `in`.melo.sharedui.theme.LocalSurfaceStyle provides if (material || brutal) `in`.melo.sharedui.theme.SurfaceStyle.Solid
                     else when (`in`.melo.ui.glass.MeloSurfaceStyle.of(settings.surfaceStyle)) {
                         `in`.melo.ui.glass.MeloSurfaceStyle.GLASS -> `in`.melo.sharedui.theme.SurfaceStyle.LiquidGlass
                         `in`.melo.ui.glass.MeloSurfaceStyle.FROST -> `in`.melo.sharedui.theme.SurfaceStyle.Frost
@@ -174,7 +176,7 @@ class MainActivity : ComponentActivity() {
                     `in`.melo.presentation.components.LocalSourceBadges provides settings.showSourceBadges,
                     `in`.melo.presentation.components.LocalTrackSwipe provides swipe,
                     `in`.melo.ui.glass.LocalMeloSurface provides `in`.melo.ui.glass.MeloSurfaceOptions(
-                        style = if (material) `in`.melo.ui.glass.MeloSurfaceStyle.SOLID
+                        style = if (material || brutal) `in`.melo.ui.glass.MeloSurfaceStyle.SOLID
                         else `in`.melo.ui.glass.MeloSurfaceStyle.of(settings.surfaceStyle),
                         transparency = settings.glassTransparency,
                         blur = settings.glassBlur,

@@ -199,7 +199,13 @@ private fun PlayerInternalNavigationItemsRow(
     val glassPill = page != null && LocalMeloSurface.current.style == MeloSurfaceStyle.GLASS
     val barGlass = rememberLayerBackdrop()
     val tabRow = rememberLayerBackdrop()
-    val pillColor = if (page != null) glassIndicatorColor() else MaterialTheme.colorScheme.controlFill
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    // Neo-Brutalism marks the tab with an outlined sticker in the accent (see FlatSelectionPill).
+    val pillColor = when {
+        brutal -> `in`.melo.ui.glass.brutalSelectedFill()
+        page != null -> glassIndicatorColor()
+        else -> MaterialTheme.colorScheme.controlFill
+    }
     val itemCount = navItems.size.coerceAtLeast(1)
     val density = LocalDensity.current
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -343,7 +349,7 @@ private fun PlayerInternalNavigationItemsRow(
         var lastSearchTapTimestamp by remember { mutableStateOf(0L) }
         navItems.forEach { item ->
             val isSelected = currentRoute != null && currentRoute == item.screen.route
-            val selectedColor = pageAccent()
+            val selectedColor = if (brutal) `in`.melo.ui.theme.brutalContentOn(pillColor) else pageAccent()
             val unselectedColor = MaterialTheme.colorScheme.label
 
             val iconPainterResId = if (isSelected && item.selectedIconResId != null && item.selectedIconResId != 0) {

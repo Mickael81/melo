@@ -8,6 +8,7 @@
  */
 package `in`.melo.presentation.components
 
+import `in`.melo.ui.theme.brutalSurface
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -118,9 +119,17 @@ private fun Modifier.meloTouch(source: MutableInteractionSource, enabled: Boolea
 
 /** A grey control's fill: the page's glass, as the tab bar wears it; any other colour as paint. */
 @Composable
-private fun Modifier.controlFill(container: Color, shape: Shape, carriesText: Boolean = false): Modifier =
-    if (container == MaterialTheme.colorScheme.controlFill) meloLightGlass(shape, carriesText)
-    else clip(shape).background(container)
+private fun Modifier.controlFill(container: Color, shape: Shape, carriesText: Boolean = false): Modifier = when {
+    container == MaterialTheme.colorScheme.controlFill -> meloLightGlass(shape, carriesText)
+    // Neo-Brutalism paints any other fill as an outlined block on a small hard shadow.
+    `in`.melo.ui.theme.isBrutalDesign() && container.alpha > 0f -> brutalSurface(
+        shape = shape,
+        fill = container,
+        borderColor = MaterialTheme.colorScheme.outline,
+        shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall,
+    )
+    else -> clip(shape).background(container)
+}
 
 // ---------------------------------------------------------------------------------------------
 // Buttons
@@ -723,6 +732,24 @@ fun MeloCheckbox(
             ),
         contentAlignment = Alignment.Center,
     ) {
+        if (`in`.melo.ui.theme.isBrutalDesign()) {
+            // Neo-Brutalism: a small outlined square, filled yellow with an ink tick when checked.
+            val box = RoundedCornerShape(`in`.melo.ui.theme.BrutalTokens.CornerSmall)
+            Box(
+                Modifier
+                    .size(22.dp)
+                    .brutalSurface(
+                        shape = box,
+                        fill = if (checked) colors.primaryContainer else colors.surfaceContainer,
+                        borderColor = colors.outline,
+                        shadow = 0.dp,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (checked) Icon(MeloIcons.Check, null, Modifier.size(15.dp), tint = colors.onPrimaryContainer)
+            }
+            return@Box
+        }
         Box(
             Modifier
                 .size(22.dp)
@@ -875,13 +902,17 @@ fun MeloSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
     val card = if (dark) Color(0xFF2C2C2E) else Color.White
-    val ink = if (dark) Color.White else Color.Black
+    val ink = if (`in`.melo.ui.theme.isBrutalDesign()) colors.onSurface else if (dark) Color.White else Color.Black
     val shape = RoundedCornerShape(MeloLayout.CornerGroup)
     Row(
         modifier
             .padding(horizontal = MeloLayout.PageGutter, vertical = MeloLayout.Space2)
             .fillMaxWidth()
-            .shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.25f))
+            // Neo-Brutalism's card carries its own hard shadow, so no soft one under it.
+            .then(
+                if (`in`.melo.ui.theme.isBrutalDesign()) Modifier
+                else Modifier.shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.25f))
+            )
             .meloGlass(shape, carriesText = true)
             .padding(start = MeloLayout.Space4, end = MeloLayout.Space2)
             .heightIn(min = 52.dp),

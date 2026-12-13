@@ -16,6 +16,7 @@
  */
 package `in`.melo.presentation.screens
 
+import `in`.melo.ui.theme.brutalSurface
 import `in`.melo.sharedui.adaptive.readableWidth
 import `in`.melo.ui.glass.surfaceEdgeColor
 import `in`.melo.ui.glass.solidControlGround
@@ -370,6 +371,13 @@ internal fun Modifier.headerGlass(shape: androidx.compose.ui.graphics.Shape = Ci
     // 1 when the ink is white (dark chrome), 0 when it is near-black.
     // Material 3: a tonal container, no rim or sheen.
     if (`in`.melo.ui.theme.isMaterialDesign()) return this.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest)
+    // Neo-Brutalism: a raised paper block, outlined in ink on a small hard shadow.
+    if (`in`.melo.ui.theme.isBrutalDesign()) return this.brutalSurface(
+        shape = shape,
+        fill = MaterialTheme.colorScheme.surfaceContainer,
+        borderColor = MaterialTheme.colorScheme.outline,
+        shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall,
+    )
     val t = MaterialTheme.colorScheme.onSurface.luminance().coerceIn(0f, 1f)
     val edge = surfaceEdgeColor(dark = t > 0.5f)
     when (controlSurfaceStyle()) {
@@ -476,14 +484,17 @@ private fun GlassPill(
 @Composable
 private fun AccentPlayPill(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val dent = rememberPressDent()
-    val accent = MaterialTheme.colorScheme.primary
-    val ink = MaterialTheme.colorScheme.onPrimary
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    // Neo-Brutalism's Play is the yellow key: ink words on a bright fill, outlined on a hard shadow.
+    val accent = if (brutal) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
+    val ink = if (brutal) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onPrimary
     val material = `in`.melo.ui.theme.isMaterialDesign()
     val label = stringResource(R.string.common_play)
     Row(
         modifier = modifier
             .headerPress(dent, enabled, onClick) {
-                clip(CircleShape).background(accent).then(
+                if (brutal) brutalSurface(CircleShape, accent, MaterialTheme.colorScheme.outline)
+                else clip(CircleShape).background(accent).then(
                     // Material 3's filled button is flat; Melo's carries a sheen.
                     if (material) Modifier
                     else Modifier.background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.16f), 0.6f to Color.Transparent))

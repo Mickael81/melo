@@ -248,6 +248,11 @@ private fun lerpScheme(from: ColorScheme, to: ColorScheme, t: Float): ColorSchem
  * shape scales; Material Expressive motion; and the standard ripple. Switching design crossfades
  * the colours the same way, and everything that reads [LocalMeloDesign] or [MeloDesign.active]
  * swaps with it, with no restart.
+ *
+ * In the Neo-Brutalism [design] the app keeps melo's components and layout, drawn in
+ * [brutalColorScheme] (off-white paper or warm black, ink, and yellow, cobalt, lime and coral),
+ * [BrutalTypography] and [BrutalTokens]' slightly rounded corners. Light and dark follow the theme
+ * setting; Vibrant gives the dark variant, since the theme's colours are its own.
  */
 @Composable
 fun MeloTheme(
@@ -266,10 +271,12 @@ fun MeloTheme(
         `in`.melo.widget.WidgetDesign.onDesignChanged(widgetContext, design.key)
     }
     val material = design == MeloDesign.MATERIAL
+    val brutal = design == MeloDesign.BRUTAL
     val reducedMotion = `in`.melo.presentation.utils.observeReducedMotion()
     // In the Material design Vibrant does not repaint the page: the song's own Material scheme does.
-    val vibrant = vibrantAccent != null && !material
-    val dark = darkTheme || vibrant
+    // Neo-Brutalism keeps its own paper and accents, so Vibrant only makes it dark.
+    val vibrant = vibrantAccent != null && !material && !brutal
+    val dark = darkTheme || vibrant || (brutal && vibrantAccent != null)
     val tone by animateFloatAsState(
         targetValue = if (dark) 1f else 0f,
         animationSpec = if (reducedMotion) snap() else tween(MeloMotion.ChromeToneMillis, easing = MeloMotion.Easing),
@@ -291,6 +298,11 @@ fun MeloTheme(
         animationSpec = if (reducedMotion) snap() else tween(MeloMotion.ChromeToneMillis, easing = MeloMotion.Easing),
         label = "meloMaterialShown",
     )
+    val brutalShown by animateFloatAsState(
+        targetValue = if (brutal) 1f else 0f,
+        animationSpec = if (reducedMotion) snap() else tween(MeloMotion.ChromeToneMillis, easing = MeloMotion.Easing),
+        label = "meloBrutalShown",
+    )
     val context = LocalContext.current
     val materialLight = remember(context, songScheme, vibrantAccent != null) {
         (if (vibrantAccent != null) songScheme?.light else null) ?: materialColorScheme(context, dark = false)
@@ -301,10 +313,13 @@ fun MeloTheme(
     val darkScheme = if (vibrantShown <= 0f) DarkColorScheme
     else lerpScheme(DarkColorScheme, vibrantColorScheme(vibrantPage), vibrantShown)
     val meloScheme = lerpScheme(LightColorScheme, darkScheme, tone)
-    val finalColorScheme = if (materialShown <= 0f) meloScheme
+    val designScheme = if (materialShown <= 0f) meloScheme
     else lerpScheme(meloScheme, lerpScheme(materialLight, materialDark, tone), materialShown)
+    val finalColorScheme = if (brutalShown <= 0f) designScheme
+    else lerpScheme(designScheme, lerpScheme(brutalColorScheme(dark = false), brutalColorScheme(dark = true), tone), brutalShown)
 
     val page = if (material) (if (dark) materialDark else materialLight).background
+    else if (brutal) brutalColorScheme(dark).background
     else if (dark) darkScheme.background else LightColorScheme.background
     MeloStatusBarStyle(color = page, navigationColor = page)
 
@@ -319,8 +334,8 @@ fun MeloTheme(
         MaterialTheme(
             colorScheme = finalColorScheme,
             motionScheme = if (material) MotionScheme.expressive() else MotionScheme.standard(),
-            typography = if (material) MaterialTypography else Typography,
-            shapes = if (material) MaterialShapeScale.shapes else Shapes,
+            typography = if (material) MaterialTypography else if (brutal) BrutalTypography else Typography,
+            shapes = if (material) MaterialShapeScale.shapes else if (brutal) BrutalTokens.shapes else Shapes,
         ) {
             CompositionLocalProvider(
                 LocalIndication provides if (material) {
@@ -328,7 +343,8 @@ fun MeloTheme(
                     androidx.compose.material3.ripple()
                 } else {
                     MeloPressHighlight(
-                        color = if (dark) Color.White else Color.Black,
+                        // Neo-Brutalism presses in its own ink, so the wash is warm, not grey.
+                        color = if (brutal) brutalColorScheme(dark).outline else if (dark) Color.White else Color.Black,
                         reducedMotion = reducedMotion,
                     )
                 },

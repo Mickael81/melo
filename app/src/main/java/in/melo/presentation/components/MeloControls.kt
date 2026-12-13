@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import `in`.melo.ui.theme.MeloAlpha
+import `in`.melo.ui.theme.brutalBox
 import `in`.melo.ui.theme.MeloLayout
 import `in`.melo.ui.theme.controlFill
 
@@ -91,6 +92,10 @@ fun MeloButton(
             else -> scheme.primary
         }
         MeloAlertWord(text, onClick, modifier, icon, leadingContent, enabled, alertAction, ink, interactionSource)
+        return
+    }
+    if (`in`.melo.ui.theme.isBrutalDesign()) {
+        BrutalButton(text, onClick, modifier, icon, leadingContent, enabled, size, style, containerColor, contentColor, interactionSource)
         return
     }
     val activeContainer = when (style) {
@@ -167,6 +172,30 @@ fun MeloIconButton(
         return
     }
     val interactionSource = remember { MutableInteractionSource() }
+    if (`in`.melo.ui.theme.isBrutalDesign()) {
+        // Neo-Brutalism: an outlined round button; a filled one also casts a small hard shadow.
+        androidx.compose.foundation.layout.Box(
+            modifier = modifier.size(MeloLayout.ControlSize)
+                .alpha(if (enabled) 1f else MeloAlpha.Disabled)
+                .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            val fill = containerColor ?: MaterialTheme.colorScheme.surfaceContainer
+            CompositionLocalProvider(LocalContentColor provides if (containerColor == null) contentColor else `in`.melo.ui.theme.brutalContentOn(fill)) {
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier.size(MeloLayout.ControlVisual).brutalBox(
+                        CircleShape, fill,
+                        shadow = if (containerColor == null) 0.dp else `in`.melo.ui.theme.BrutalTokens.ShadowSmall,
+                        interactionSource = interactionSource,
+                    ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(imageVector = icon, contentDescription = contentDescription, modifier = Modifier.size(MeloLayout.IconMedium))
+                }
+            }
+        }
+        return
+    }
     androidx.compose.foundation.layout.Box(
         modifier = modifier.size(MeloLayout.ControlSize)
             .alpha(if (enabled) 1f else MeloAlpha.Disabled)
@@ -326,5 +355,66 @@ private fun MaterialButton(
             ),
             contentPadding = ButtonDefaults.TextButtonContentPadding, content = content,
         )
+    }
+}
+
+/**
+ * [MeloButton] in the Neo-Brutalism design: a slightly rounded block with the ink border. The
+ * primary button is the yellow accent with a hard shadow and sinks into it when pressed; a tonal
+ * one is raised paper with a smaller shadow; an outlined one is the border alone; a text button
+ * stays the word.
+ */
+@Composable
+private fun BrutalButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    icon: ImageVector?,
+    leadingContent: (@Composable () -> Unit)?,
+    enabled: Boolean,
+    size: MeloButtonSize,
+    style: MeloButtonStyle,
+    containerColor: Color?,
+    contentColor: Color?,
+    interactionSource: MutableInteractionSource,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(`in`.melo.ui.theme.BrutalTokens.Corner)
+    val fill = when (style) {
+        MeloButtonStyle.Primary -> containerColor ?: scheme.primaryContainer
+        MeloButtonStyle.Tonal -> containerColor ?: scheme.surfaceContainer
+        MeloButtonStyle.Outlined, MeloButtonStyle.Text -> containerColor ?: Color.Transparent
+    }
+    val ink = when (style) {
+        MeloButtonStyle.Primary -> contentColor ?: `in`.melo.ui.theme.brutalContentOn(fill)
+        MeloButtonStyle.Tonal, MeloButtonStyle.Outlined -> contentColor ?: scheme.onSurface
+        MeloButtonStyle.Text -> contentColor ?: scheme.primary
+    }
+    val surface = when (style) {
+        MeloButtonStyle.Primary -> Modifier.brutalBox(shape, fill, interactionSource = interactionSource)
+        MeloButtonStyle.Tonal -> Modifier.brutalBox(shape, fill, shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall, interactionSource = interactionSource)
+        MeloButtonStyle.Outlined -> Modifier.brutalBox(shape, fill, shadow = 0.dp, interactionSource = interactionSource)
+        MeloButtonStyle.Text -> Modifier.clip(shape).pressShadeFill(interactionSource)
+    }
+    Row(
+        modifier = modifier
+            .heightIn(min = if (size == MeloButtonSize.Large) MeloLayout.ButtonLarge else MeloLayout.ButtonMedium)
+            .alpha(if (enabled) 1f else MeloAlpha.Disabled)
+            .then(surface)
+            .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = MeloLayout.Space4),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides ink) {
+            if (leadingContent != null) {
+                leadingContent()
+                Spacer(Modifier.size(MeloLayout.Space2))
+            } else if (icon != null) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(MeloLayout.IconMedium))
+                Spacer(Modifier.size(MeloLayout.Space2))
+            }
+            Text(text = text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }

@@ -13,6 +13,7 @@
  */
 package `in`.melo.ui.glass
 
+import `in`.melo.ui.theme.brutalSurface
 import androidx.compose.material3.SegmentedButton
 import android.os.Build
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -193,6 +194,11 @@ fun MeloSegmentedControl(
             if (alpha > 0f) THUMB_SHADOW.copy(alpha = alpha) else null
         }
     }
+    // Neo-Brutalism: the thumb is a yellow sticker outlined in ink, with no soft shadow.
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    val brutalInk = MaterialTheme.colorScheme.outline
+    val brutalTrack = MaterialTheme.colorScheme.surfaceContainerHighest
+    val brutalThumb = MaterialTheme.colorScheme.primaryContainer
     val labelStyle = MaterialTheme.typography.labelMedium
     val idleColor = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -203,7 +209,11 @@ fun MeloSegmentedControl(
         Box(
             Modifier
                 .matchParentSize()
-                .frostedGlassFill(frostedTrackTint(dark, glassDensity), TrackShape, film),
+                .then(
+                    // Neo-Brutalism: a sunk paper track outlined in ink.
+                    if (brutal) Modifier.brutalSurface(TrackShape, brutalTrack, brutalInk, shadow = 0.dp)
+                    else Modifier.frostedGlassFill(frostedTrackTint(dark, glassDensity), TrackShape, film)
+                ),
         )
 
         // The thumb: made like the switches' white thumb, under the labels.
@@ -215,8 +225,9 @@ fun MeloSegmentedControl(
                         center = { centerInRow(pill.position) + Offset(padPx, padPx) },
                         size = { pill.liveSize(restSize, liftedSize) },
                     )
-                    .then(thumbShadow)
+                    .then(if (brutal) Modifier.brutalSurface(ThumbShape, brutalThumb, brutalInk, shadow = 0.dp) else thumbShadow)
                     .drawBehind {
+                        if (brutal) return@drawBehind
                         val lifted = if (lens) pill.material else 0f
                         val rest = thumbAlpha(dark)
                         val radius = CornerRadius(THUMB_CORNER.toPx())

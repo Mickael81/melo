@@ -219,9 +219,11 @@ fun SettingsSection(
                 ) else if (title != null) Text(
                     text = title.uppercase(),
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Medium,
+                    // Neo-Brutalism sets the group heading in bold ink.
+                    fontWeight = if (`in`.melo.ui.theme.isBrutalDesign()) FontWeight.Bold else FontWeight.Medium,
                     letterSpacing = 0.6.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (`in`.melo.ui.theme.isBrutalDesign()) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = MeloLayout.PageGutter, top = MeloLayout.Space2, bottom = MeloLayout.Space2),
                 )
             },

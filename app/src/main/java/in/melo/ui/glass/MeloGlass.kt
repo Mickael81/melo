@@ -14,6 +14,7 @@
  */
 package `in`.melo.ui.glass
 
+import `in`.melo.ui.theme.brutalSurface
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawOutline
@@ -181,6 +182,10 @@ fun Modifier.meloGlass(
     if (`in`.melo.ui.theme.isMaterialDesign()) {
         return clip(shape).background(page ?: MaterialTheme.colorScheme.surfaceContainerHigh, shape)
     }
+    // Neo-Brutalism: solid paper, the ink border and a hard shadow (none on an edge-to-edge bar).
+    if (`in`.melo.ui.theme.isBrutalDesign()) {
+        return brutalGlass(shape, carriesText, dark, underlay)
+    }
     if (options.style == MeloSurfaceStyle.SOLID || backdrop == null || !isGlassSupported()) {
         val solid = if (dark == null) page ?: MaterialTheme.colorScheme.surfaceContainer
             else if (dark) Color(0xFF1C1C1E) else Color(0xFFF2F2F7)
@@ -294,6 +299,9 @@ fun Modifier.meloLightGlass(shape: Shape, carriesText: Boolean = false): Modifie
     if (`in`.melo.ui.theme.isMaterialDesign()) {
         return clip(shape).background(page ?: MaterialTheme.colorScheme.surfaceContainerHigh, shape)
     }
+    if (`in`.melo.ui.theme.isBrutalDesign()) {
+        return brutalGlass(shape, carriesText, dark = null, shadow = `in`.melo.ui.theme.BrutalTokens.ShadowSmall)
+    }
     if (options.style == MeloSurfaceStyle.SOLID || !isGlassSupported()) {
         return clip(shape).background(page ?: MaterialTheme.colorScheme.surfaceContainer, shape).border(EDGE_WIDTH, edge, shape)
     }
@@ -317,6 +325,15 @@ fun Modifier.meloLightGlass(shape: Shape, carriesText: Boolean = false): Modifie
 fun Modifier.glassAccentFill(shape: Shape, fill: Color): Modifier {
     val strength = fill.alpha
     if (strength <= 0f) return this
+    if (`in`.melo.ui.theme.isBrutalDesign()) {
+        // Neo-Brutalism: the chosen chip is a sticker in the accent, bordered in ink.
+        val ink = `in`.melo.ui.theme.brutalInk()
+        val accent = brutalSelectedFill()
+        return drawBehind {
+            val outline = shape.createOutline(size, layoutDirection, this)
+            drawOutline(outline, accent, alpha = strength)
+        }.border(`in`.melo.ui.theme.BrutalTokens.Border, ink.copy(alpha = ink.alpha * strength), shape)
+    }
     val glass = LocalMeloSurface.current.style == MeloSurfaceStyle.GLASS && isGlassSupported()
     val highlight = remember(strength) { Highlight.Default.copy(alpha = strength) }
     val provider = remember(shape) { ShapeProvider { shape } }
@@ -327,6 +344,37 @@ fun Modifier.glassAccentFill(shape: Shape, fill: Color): Modifier {
     }
         .then(if (glass) HighlightElement(shapeProvider = provider, highlight = { highlight }) else Modifier)
         .border(EDGE_WIDTH, GLASS_EDGE_COLOR.copy(alpha = GLASS_EDGE_COLOR.alpha * strength), shape)
+}
+
+/**
+ * [meloGlass] in the Neo-Brutalism design: the page's own colour where it has one, else the raised
+ * paper ([dark] picks it for a known ground such as the player), the ink border, and a hard shadow
+ * unless [shape] is an edge-to-edge rectangle. A scrim the surface sits on stays outside it, since
+ * the surface is opaque.
+ */
+@Composable
+private fun Modifier.brutalGlass(
+    shape: Shape,
+    @Suppress("UNUSED_PARAMETER") carriesText: Boolean,
+    dark: Boolean?,
+    @Suppress("UNUSED_PARAMETER") underlay: Color = Color.Transparent,
+    shadow: androidx.compose.ui.unit.Dp = `in`.melo.ui.theme.BrutalTokens.Shadow,
+): Modifier {
+    val scheme = if (dark == null) MaterialTheme.colorScheme else `in`.melo.ui.theme.brutalColorScheme(dark)
+    val fill = (if (dark == null) `in`.melo.sharedui.theme.pageChromeFill() else null) ?: scheme.surfaceContainer
+    return brutalSurface(shape, fill, scheme.outline, shadow = shadow)
+}
+
+/**
+ * The fill of a chosen chip, tab or option in Neo-Brutalism: the yellow accent on the light paper;
+ * on the dark paper a raised step, since the yellow is kept for the chip's border there and cream
+ * text would not read on it.
+ */
+@Composable
+@ReadOnlyComposable
+fun brutalSelectedFill(): Color {
+    val scheme = MaterialTheme.colorScheme
+    return if (scheme.surface.luminance() > 0.5f) scheme.primaryContainer else scheme.surfaceContainerHigh
 }
 
 /** [this] with its saturation scaled by [amount] about its own grey. */
@@ -356,19 +404,23 @@ private val GLASS_EDGE_COLOR = Color.White.copy(alpha = 0.10f)
 @Composable
 @ReadOnlyComposable
 fun glassContentColor(dark: Boolean? = null): Color =
-    if (isDark(dark)) Color.White else Color(0xFF111111)
+    if (`in`.melo.ui.theme.isBrutalDesign()) {
+        if (dark == null) MaterialTheme.colorScheme.onSurface else `in`.melo.ui.theme.brutalColorScheme(dark).onSurface
+    } else if (isDark(dark)) Color.White else Color(0xFF111111)
 
 /** The pill under a selected item on glass. */
 @Composable
 @ReadOnlyComposable
 fun glassIndicatorColor(dark: Boolean? = null): Color =
-    if (isDark(dark)) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.08f)
+    if (`in`.melo.ui.theme.isBrutalDesign()) brutalSelectedFill()
+    else if (isDark(dark)) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.08f)
 
 /** The dim laid over a page while a menu or alert sits on it. */
 @Composable
 @ReadOnlyComposable
 fun menuScrimColor(dark: Boolean? = null): Color =
-    if (isDark(dark)) Color.Black.copy(alpha = 0.32f) else Color.White.copy(alpha = 0.45f)
+    if (`in`.melo.ui.theme.isBrutalDesign()) Color.Black.copy(alpha = 0.4f)
+    else if (isDark(dark)) Color.Black.copy(alpha = 0.32f) else Color.White.copy(alpha = 0.45f)
 
 /** The soft light along a glass surface's top edge. */
 val GlassSheen: Brush = Brush.verticalGradient(

@@ -8,6 +8,7 @@
  */
 package `in`.melo.presentation.components
 
+import `in`.melo.ui.theme.brutalSticker
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.setValue
@@ -188,8 +189,10 @@ fun MeloChip(
     val interactions = remember { MutableInteractionSource() }
     val colors = MaterialTheme.colorScheme
     val washAccent: Color? = null
-    val selectedFill = washAccent ?: colors.primary
-    val selectedInk = if (washAccent == null) colors.onPrimary
+    // Neo-Brutalism: a chosen chip is a yellow sticker outlined in ink.
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    val selectedFill = washAccent ?: if (brutal) colors.primaryContainer else colors.primary
+    val selectedInk = if (brutal) colors.onPrimaryContainer else if (washAccent == null) colors.onPrimary
         else if (washAccent.luminance() > 0.5f) Color.Black else Color.White
     val background by animateColorAsState(
         if (selected) selectedFill else colors.controlFill, MeloMotion.fast(), label = "chipBackground",
@@ -213,6 +216,7 @@ fun MeloChip(
             Modifier.height(ChipHeight)
                 .then(
                     if (glassy) Modifier.meloPageGlass(MeloLayout.PillShape)
+                    else if (brutal) Modifier.brutalSticker(MeloLayout.PillShape, background)
                     else Modifier.clip(MeloLayout.PillShape).background(background)
                 )
                 .padding(horizontal = MeloLayout.Space4),

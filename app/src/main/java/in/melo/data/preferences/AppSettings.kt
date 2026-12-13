@@ -20,8 +20,9 @@ import org.json.JSONObject
 data class AppSettings(
     val themeMode: String = THEME_DARK,
     /**
-     * The design language: [DESIGN_MELO] (melo's own look) or [DESIGN_MATERIAL] (Material 3 /
-     * Material You, which the Google Quick Theme turns on). See [`in`.melo.ui.theme.MeloDesign].
+     * The design language: [DESIGN_MELO] (melo's own look), [DESIGN_MATERIAL] (Material 3 /
+     * Material You, which the Google Quick Theme turns on) or [DESIGN_BRUTAL] (Neo-Brutalism, which
+     * the Neo-Brutalism Quick Theme turns on). See [`in`.melo.ui.theme.MeloDesign].
      */
     val designSystem: String = DESIGN_MELO,
     val language: String = LANGUAGE_SYSTEM,
@@ -305,6 +306,10 @@ data class AppSettings(
         const val DESIGN_MELO = "melo"
         /** Material 3 / Material You. */
         const val DESIGN_MATERIAL = "material"
+        /** Neo-Brutalism: thick ink borders, hard shadows, loud accents on off-white paper. */
+        const val DESIGN_BRUTAL = "brutal"
+        /** Every design a saved setting may name; anything else reads as [DESIGN_MELO]. */
+        val DESIGNS = setOf(DESIGN_MELO, DESIGN_MATERIAL, DESIGN_BRUTAL)
         const val LANGUAGE_SYSTEM = "system"
         const val TAB_HOME = "home"
         const val TAB_EXPLORE = "explore"
@@ -341,7 +346,7 @@ data class AppSettings(
             return AppSettings(
                 themeMode = json.optString("themeMode", d.themeMode),
                 designSystem = json.optString("designSystem", d.designSystem)
-                    .takeIf { it == DESIGN_MELO || it == DESIGN_MATERIAL } ?: d.designSystem,
+                    .takeIf { it in DESIGNS } ?: d.designSystem,
                 language = json.optString("language", d.language),
                 disableBlur = json.optBoolean("disableBlur", d.disableBlur),
                 ambientBackground = json.optBoolean("ambientBackground", d.ambientBackground),

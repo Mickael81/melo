@@ -609,6 +609,7 @@
     <string name="settings_quick_theme_melo">Melo</string>
     <string name="settings_quick_theme_apple">Apple</string>
     <string name="settings_quick_theme_google">Google</string>
+    <string name="settings_quick_theme_brutalism">Neobrutalismo</string>
     <string name="settings_quick_theme_custom">Personalizado</string>
     <string name="mini_player_connecting_device">Conectando ao dispositivo…</string>
     <string name="mini_player_cd_cover">Capa de %1$s</string>

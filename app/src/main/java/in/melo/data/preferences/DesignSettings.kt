@@ -10,7 +10,8 @@ package `in`.melo.data.preferences
 
 /**
  * Appearance settings that only mean something in Melo's own design (Melo and Apple), and so are
- * not shown while the Google theme's Material 3 design is on. Hiding one only takes its row off the
+ * not shown while the Google theme's Material 3 design is on. Neo-Brutalism hides the ones about
+ * glass, the colour wash and tile styles, since it is solid paper throughout. Hiding one only takes its row off the
  * page and out of settings search: its saved value is kept, so going back to Melo or Apple brings
  * it back as it was.
  */
@@ -36,20 +37,41 @@ enum class DesignOnlySetting {
 
 object DesignSettings {
     private fun material(designSystem: String) = designSystem == AppSettings.DESIGN_MATERIAL
+    private fun brutal(designSystem: String) = designSystem == AppSettings.DESIGN_BRUTAL
+
+    /** Settings Neo-Brutalism keeps: its bars are bordered blocks, floating or full width. */
+    private val brutalKeeps = setOf(DesignOnlySetting.NAV_BAR_STYLE, DesignOnlySetting.FOLD_MINI_PLAYER)
 
     /** Whether [setting]'s row is shown under [designSystem]. */
-    fun shows(setting: DesignOnlySetting, designSystem: String): Boolean = !material(designSystem)
+    fun shows(setting: DesignOnlySetting, designSystem: String): Boolean = when {
+        material(designSystem) -> false
+        brutal(designSystem) -> setting in brutalKeeps
+        else -> true
+    }
 
-    /** The progress bar styles offered: Glow is Melo's own, so Material keeps Wavy and Flat. */
-    fun progressStyles(designSystem: String): List<String> =
-        if (material(designSystem)) listOf(AppSettings.PROGRESS_PLAIN, AppSettings.PROGRESS_WAVE)
-        else listOf(AppSettings.PROGRESS_PLAIN, AppSettings.PROGRESS_GLOW, AppSettings.PROGRESS_WAVE)
+    /**
+     * Whether the player's own colour settings show: the album-art player theme, its palette, and
+     * the blurred artwork backdrop. Neo-Brutalism keeps the player on its own paper and yellow
+     * bar, so it hides them (their saved values are kept, as for every hidden row).
+     */
+    fun showsPlayerColours(designSystem: String): Boolean = !brutal(designSystem)
+
+    /**
+     * The progress bar styles offered: Glow is Melo's own, so Material keeps Wavy and Flat.
+     * Neo-Brutalism draws one seek bar of its own (a chunky outlined track), so it offers only
+     * Flat and the row is not shown.
+     */
+    fun progressStyles(designSystem: String): List<String> = when {
+        brutal(designSystem) -> listOf(AppSettings.PROGRESS_PLAIN)
+        material(designSystem) -> listOf(AppSettings.PROGRESS_PLAIN, AppSettings.PROGRESS_WAVE)
+        else -> listOf(AppSettings.PROGRESS_PLAIN, AppSettings.PROGRESS_GLOW, AppSettings.PROGRESS_WAVE)
+    }
 
     /** The progress style shown as chosen: a saved Glow reads as Flat under Material, and is kept. */
     fun shownProgressStyle(saved: String, designSystem: String): String =
         if (saved in progressStyles(designSystem)) saved else AppSettings.PROGRESS_PLAIN
 
-    /** The Speed Dial tile style drawn: always plain under Material, whatever is saved. */
+    /** The Speed Dial tile style drawn: always plain under Material and Neo-Brutalism, whatever is saved. */
     fun drawnDialTileStyle(saved: String, designSystem: String): String =
-        if (material(designSystem)) AppSettings.DIAL_TILE_STYLE_PLAIN else saved
+        if (material(designSystem) || brutal(designSystem)) AppSettings.DIAL_TILE_STYLE_PLAIN else saved
 }

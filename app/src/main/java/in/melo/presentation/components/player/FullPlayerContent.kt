@@ -221,6 +221,8 @@ fun FullPlayerContent(
     val lyricsSyncOffset by playerViewModel.lyricsSyncOffset.collectAsStateWithLifecycle()
     val isImmersiveTemporarilyDisabled by playerViewModel.isImmersiveTemporarilyDisabled.collectAsStateWithLifecycle()
     val appSettings by playerViewModel.settings.collectAsStateWithLifecycle()
+    // Neo-Brutalism draws the player on flat paper, so the blurred artwork backdrop stays off.
+    val artworkGradient = appSettings.playerArtworkGradient && !`in`.melo.ui.theme.isBrutalDesign()
     val stableForLyrics by playerViewModel.stablePlayerState.collectAsStateWithLifecycle()
     val currentLyrics = stableForLyrics.lyrics
     val context = LocalContext.current
@@ -306,7 +308,7 @@ fun FullPlayerContent(
 
     // Over the artwork backdrop the ink is white with a cast of the cover's hue, changing
     // with each cover; on a plain theme it is the scheme's own.
-    val playerOnBaseColor = if (appSettings.playerArtworkGradient) rememberPlayerInk()
+    val playerOnBaseColor = if (artworkGradient) rememberPlayerInk()
         else LocalMaterialTheme.current.onPrimaryContainer
     val playerAccentColor = LocalMaterialTheme.current.primary
     // The top buttons wear the dock's glass and its ink.
@@ -314,7 +316,7 @@ fun FullPlayerContent(
     val chromeContent = when {
         // Google's buttons sit on a tonal container of the player scheme, so they take its ink.
         `in`.melo.ui.theme.isMaterialDesign() -> LocalMaterialTheme.current.onSurface
-        appSettings.playerArtworkGradient -> playerOnBaseColor
+        artworkGradient -> playerOnBaseColor
         else -> LocalMaterialTheme.current.onSurface
     }
     val playerOnAccentColor = LocalMaterialTheme.current.onPrimary
@@ -458,7 +460,7 @@ fun FullPlayerContent(
     // The cover is recorded too, so a button over a full-bleed cover bends the cover, not what lies under it.
     val coverGlass = rememberLayerBackdrop()
     // Over a full-bleed cover the top buttons hold a shade inside their glass, so the ink reads on a pale sleeve.
-    val chromeVeil = if (fullBleedCover && appSettings.playerArtworkGradient) Color.Black.copy(alpha = 0.22f) else Color.Transparent
+    val chromeVeil = if (fullBleedCover && artworkGradient) Color.Black.copy(alpha = 0.22f) else Color.Transparent
     val albumCoverSection: @Composable (Modifier) -> Unit = { modifier ->
         CompositionLocalProvider(LocalPlayerGlassBackdrop provides null) {
         FullPlayerAlbumCoverSection(
@@ -677,9 +679,9 @@ fun FullPlayerContent(
     val playerGlass = rememberLayerBackdrop()
     CompositionLocalProvider(LocalLyricsMorph provides lyricsMorph) {
     val playerAndCover = `in`.melo.ui.glass.backdrop.backdrops.rememberCombinedBackdrop(playerGlass, coverGlass)
-    CompositionLocalProvider(LocalPlayerGlassBackdrop provides playerAndCover.takeIf { appSettings.playerArtworkGradient }) {
+    CompositionLocalProvider(LocalPlayerGlassBackdrop provides playerAndCover.takeIf { artworkGradient }) {
     Box(Modifier.fillMaxSize()) {
-        if (appSettings.playerArtworkGradient) {
+        if (artworkGradient) {
             // Pinned to the sheet while the player slides in (see LocalFullPlayerSlide).
             val slide = `in`.melo.presentation.components.scoped.LocalFullPlayerSlide.current
             val pinned = Modifier.matchParentSize().graphicsLayer { translationY = -slide() }
@@ -951,7 +953,7 @@ fun FullPlayerContent(
             progressStyle = appSettings.playerProgressStyle,
             // The lyrics take the player's artwork backdrop with them, a shade deeper so white
             // lines read on any cover.
-            backdrop = if (appSettings.playerArtworkGradient) {
+            backdrop = if (artworkGradient) {
                 { m ->
                     Box(m) {
                         if (appSettings.playerBackdropStyle == AppSettings.BACKDROP_MESH) {
@@ -987,7 +989,7 @@ fun FullPlayerContent(
         )
     }
     if (lyricsComposed) {
-        val lyricsInk = if (appSettings.playerArtworkGradient) Color.White else playerOnBaseColor
+        val lyricsInk = if (artworkGradient) Color.White else playerOnBaseColor
         LyricsMorphOverlay(
             morph = lyricsMorph,
             artModel = song.albumArtUriString,
@@ -1162,7 +1164,12 @@ internal fun FullPlayerAlbumCoverSection(
                 // Edge to edge, one cover at a time: a peek or a gap would read as a seam.
                 carouselStyle = if (fullBleed) CarouselStyle.NO_PEEK else carouselStyle,
                 itemSpacing = if (fullBleed) 0.dp else 8.dp,
-                itemCornerRadius = if (fullBleed) 0.dp else if (`in`.melo.ui.theme.isMaterialDesign()) `in`.melo.ui.theme.MaterialShapeScale.ExtraLarge else 18.dp,
+                itemCornerRadius = when {
+                    fullBleed -> 0.dp
+                    `in`.melo.ui.theme.isMaterialDesign() -> `in`.melo.ui.theme.MaterialShapeScale.ExtraLarge
+                    `in`.melo.ui.theme.isBrutalDesign() -> `in`.melo.ui.theme.BrutalTokens.CornerLarge
+                    else -> 18.dp
+                },
                 fillHeight = fullBleed,
                 modifier = Modifier
                     .height(carouselHeight)

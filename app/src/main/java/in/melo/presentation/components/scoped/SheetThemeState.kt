@@ -115,7 +115,9 @@ internal fun rememberSheetThemeState(
 
     // Cross-song fallback is only valid while a new track with usable album art is still loading.
     // Tracks without art must resolve directly to the system scheme, otherwise previous colors stick.
-    val rawAlbumColorScheme = resolvePlayerSheetTargetScheme(
+    // Neo-Brutalism keeps the player on its own paper and yellow bar, whatever the artwork.
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    val rawAlbumColorScheme = if (brutal) `in`.melo.ui.theme.brutalPlayerScheme(isDarkTheme) else resolvePlayerSheetTargetScheme(
         isAlbumArtTheme = isAlbumArtTheme,
         hasAlbumArt = hasAlbumArt,
         currentSongActiveScheme = currentSongActiveScheme,
@@ -123,7 +125,7 @@ internal fun rememberSheetThemeState(
         systemColorScheme = systemColorScheme
     )
 
-    val rawMiniPlayerScheme = resolvePlayerSheetTargetScheme(
+    val rawMiniPlayerScheme = if (brutal) `in`.melo.ui.theme.brutalMiniPlayerScheme() else resolvePlayerSheetTargetScheme(
         isAlbumArtTheme = isAlbumArtTheme,
         hasAlbumArt = hasAlbumArt,
         currentSongActiveScheme = currentSongActiveScheme,
@@ -153,7 +155,7 @@ internal fun rememberSheetThemeState(
 
     val miniReadyAlpha = miniAppearProgress.value
     val miniAppearScale = lerp(0.985f, 1f, miniAppearProgress.value)
-    val playerAreaBackground = miniPlayerScheme.primaryContainer
+    val playerAreaBackground = if (brutal) albumColorScheme.primaryContainer else miniPlayerScheme.primaryContainer
 
     // NOTE: miniAlpha and effectivePlayerAreaElevation are no longer computed here.
     // They were driven by the expansion fraction via the Transition API, which

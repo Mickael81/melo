@@ -73,6 +73,9 @@ private fun sans(size: Int, height: Int, weight: FontWeight = FontWeight.Normal,
  */
 val Typography = sharedTypography(SfProDisplay)
 
+/** The Neo-Brutalism type scale: Melo's sizes, set heavier (see [brutalTypography]). */
+val BrutalTypography = brutalTypography(Typography)
+
 /**
  * Material 3's type scale, used in the Material design: the baseline scale from the Material
  * guidelines in the phone's own font.

@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import `in`.melo.ui.theme.MeloLayout
+import `in`.melo.ui.theme.brutalBox
 
 /** A quiet, rimmed content surface with no tonal or shadow elevation. */
 @Composable
@@ -41,6 +42,23 @@ fun MeloCard(
         return
     }
     val interactionSource = remember { MutableInteractionSource() }
+    if (`in`.melo.ui.theme.isBrutalDesign() && !LocalMeloGrouped.current) {
+        // Neo-Brutalism: an outlined paper card with a hard shadow; a tappable one sinks into it.
+        val brutalModifier = modifier.brutalBox(
+            shape,
+            fill = if (color == MaterialTheme.colorScheme.surface) MaterialTheme.colorScheme.surfaceContainer else color,
+            interactionSource = if (onClick != null) interactionSource else null,
+        )
+        val inner: @Composable () -> Unit = {
+            androidx.compose.runtime.CompositionLocalProvider(LocalMeloGrouped provides false) { content() }
+        }
+        if (onClick == null) Surface(modifier = brutalModifier, shape = shape, color = Color.Transparent) { inner() }
+        else Surface(
+            onClick = onClick, modifier = brutalModifier, shape = shape, color = Color.Transparent,
+            interactionSource = interactionSource,
+        ) { inner() }
+        return
+    }
     // Inside a grouped list the card is just a row: no rim, no scale, a highlight on press.
     val grouped = LocalMeloGrouped.current
     val shape = if (grouped) androidx.compose.ui.graphics.RectangleShape else shape

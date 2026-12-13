@@ -574,7 +574,7 @@ private fun ArtistAlbumSectionSongItem(
     }
 
     val containerShape = if (isLastSong) {
-        (if (`in`.melo.ui.theme.MeloDesign.material) androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = `in`.melo.ui.theme.meloCorner(24.dp), bottomEnd = `in`.melo.ui.theme.meloCorner(24.dp)) else AbsoluteSmoothCornerShape(
+        (if (`in`.melo.ui.theme.MeloDesign.material || `in`.melo.ui.theme.MeloDesign.brutal) androidx.compose.foundation.shape.RoundedCornerShape(bottomStart = `in`.melo.ui.theme.meloCorner(24.dp), bottomEnd = `in`.melo.ui.theme.meloCorner(24.dp)) else AbsoluteSmoothCornerShape(
             cornerRadiusTR = 0.dp, smoothnessAsPercentTR = 0,
             cornerRadiusTL = 0.dp, smoothnessAsPercentTL = 0,
             cornerRadiusBR = 24.dp, smoothnessAsPercentBR = 60,

@@ -251,7 +251,9 @@ private fun MiniPlayerGlyph(enabled: Boolean, onClick: () -> Unit, filled: Boole
  * and a see-through fill would show that shadow through itself.
  */
 @Composable
-fun miniPlayerColor(): Color = barMaterialColor().copy(alpha = 1f)
+fun miniPlayerColor(): Color =
+    if (`in`.melo.ui.theme.isBrutalDesign()) `in`.melo.ui.theme.BrutalPalette.Yellow
+    else barMaterialColor().copy(alpha = 1f)
 
 // Mini player metrics: 40dp art with 8dp corners, 12dp row padding, 40dp glyph
 // slots 8dp apart, a 32dp play glyph and 25dp skips.

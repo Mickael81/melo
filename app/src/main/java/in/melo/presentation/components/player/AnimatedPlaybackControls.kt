@@ -41,6 +41,8 @@ import `in`.melo.R
 import `in`.melo.presentation.components.LocalMaterialTheme
 import `in`.melo.presentation.components.MeloFilledIconButton
 import `in`.melo.presentation.components.BufferingGlyph
+import `in`.melo.ui.theme.brutalBox
+import androidx.compose.foundation.clickable
 
 /** Fixed controls preserve touch targets during rapid skips and respect reduced motion. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -79,6 +81,24 @@ fun AnimatedPlaybackControls(
     if (`in`.melo.ui.theme.isMaterialDesign()) {
         MaterialPlaybackControls(
             playing = playing,
+            showPause = if (buffering) isPlayingProvider() else playing,
+            buffering = buffering,
+            bufferingDescription = bufferingDescription,
+            onPrevious = { feedback(`in`.melo.presentation.utils.Haptic.SkipPrevious, onPrevious) },
+            onPlayPause = { feedback(if (playing) `in`.melo.presentation.utils.Haptic.Pause else `in`.melo.presentation.utils.Haptic.Resume, onPlayPause) },
+            onNext = { feedback(`in`.melo.presentation.utils.Haptic.SkipNext, onNext) },
+            modifier = modifier,
+            height = height,
+            colorPlayPause = colorPlayPause,
+            tintPlayPauseIcon = tintPlayPauseIcon,
+            playPauseIconSize = playPauseIconSize,
+            iconSize = iconSize,
+            skipAlpha = skipAlpha,
+        )
+        return
+    }
+    if (`in`.melo.ui.theme.isBrutalDesign()) {
+        BrutalPlaybackControls(
             showPause = if (buffering) isPlayingProvider() else playing,
             buffering = buffering,
             bufferingDescription = bufferingDescription,
@@ -221,3 +241,76 @@ private fun MaterialPlaybackControls(
     }
 }
 
+/**
+ * Neo-Brutalism's transport, like the keys of a physical player: a large round play button in the
+ * accent colour, outlined in ink on a hard shadow, that sinks into its shadow under the finger;
+ * bold ink skip glyphs either side. Every button keeps a target of at least 64dp.
+ */
+@Composable
+private fun BrutalPlaybackControls(
+    showPause: Boolean,
+    buffering: Boolean,
+    bufferingDescription: String,
+    onPrevious: () -> Unit,
+    onPlayPause: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier,
+    height: Dp,
+    colorPlayPause: Color,
+    tintPlayPauseIcon: Color,
+    playPauseIconSize: Dp,
+    iconSize: Dp,
+    skipAlpha: Float,
+) {
+    val playSize = height.coerceIn(64.dp, 80.dp)
+    val ink = LocalMaterialTheme.current.onSurface
+    Row(
+        modifier.fillMaxWidth().heightIn(min = height),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val previousPress = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        IconButton(
+            onClick = onPrevious,
+            modifier = Modifier.size(64.dp).graphicsLayer { alpha = skipAlpha },
+            interactionSource = previousPress,
+        ) {
+            Icon(MeloIcons.SkipPrevious, stringResource(R.string.melo_previous), Modifier.size(iconSize + 6.dp), tint = ink)
+        }
+        val playPress = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        Box(
+            Modifier
+                .size(playSize)
+                .brutalBox(CircleShape, fill = colorPlayPause, shadow = `in`.melo.ui.theme.BrutalTokens.ShadowLarge, interactionSource = playPress)
+                .clickable(
+                    interactionSource = playPress,
+                    indication = null,
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = onPlayPause,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            BufferingGlyph(
+                buffering = buffering,
+                color = tintPlayPauseIcon,
+                ringSize = playSize - 14.dp,
+                bufferingDescription = bufferingDescription,
+            ) {
+                Icon(
+                    if (showPause) MeloIcons.Pause else MeloIcons.PlayArrow,
+                    if (buffering) null else stringResource(if (showPause) R.string.melo_pause else R.string.common_play),
+                    Modifier.size(playPauseIconSize),
+                    tint = tintPlayPauseIcon,
+                )
+            }
+        }
+        val nextPress = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        IconButton(
+            onClick = onNext,
+            modifier = Modifier.size(64.dp).graphicsLayer { alpha = skipAlpha },
+            interactionSource = nextPress,
+        ) {
+            Icon(MeloIcons.SkipNext, stringResource(R.string.melo_next), Modifier.size(iconSize + 6.dp), tint = ink)
+        }
+    }
+}

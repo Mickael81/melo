@@ -35,6 +35,10 @@ import androidx.compose.ui.unit.dp
  * - [MATERIAL]: Material 3 / Material You (the Google Quick Theme): the wallpaper's colours,
  *   Material's type and shape scales, the ripple, Material Expressive motion and the real
  *   Material components in place of melo's own.
+ * - [BRUTAL]: Neo-Brutalism (the Neo-Brutalism Quick Theme): melo's own components and layout,
+ *   drawn as solid paper and loud accents with thick ink borders, hard unblurred shadows,
+ *   slightly rounded rectangles, heavy type and controls that sink into their shadow when
+ *   pressed (see [BrutalTokens]).
  *
  * Screens are never duplicated: the shared components, the motion tokens and the layout shapes
  * read the design and swap what they draw, so changing it at runtime changes the whole app.
@@ -42,6 +46,7 @@ import androidx.compose.ui.unit.dp
 enum class MeloDesign(val key: String) {
     MELO("melo"),
     MATERIAL("material"),
+    BRUTAL("brutal"),
     ;
 
     companion object {
@@ -56,6 +61,9 @@ enum class MeloDesign(val key: String) {
 
         /** True while [active] is [MATERIAL]. */
         val material: Boolean get() = active == MATERIAL
+
+        /** True while [active] is [BRUTAL]. */
+        val brutal: Boolean get() = active == BRUTAL
     }
 }
 
@@ -66,6 +74,11 @@ val LocalMeloDesign = staticCompositionLocalOf { MeloDesign.MELO }
 @Composable
 @ReadOnlyComposable
 fun isMaterialDesign(): Boolean = LocalMeloDesign.current == MeloDesign.MATERIAL
+
+/** True when the content below is drawn in Neo-Brutalism. */
+@Composable
+@ReadOnlyComposable
+fun isBrutalDesign(): Boolean = LocalMeloDesign.current == MeloDesign.BRUTAL
 
 /**
  * Material 3's shape scale, named once so the theme's [Shapes] and the layout's corner tokens
@@ -104,10 +117,15 @@ object MaterialShapeScale {
  * A corner Melo set by eye. Under Google it becomes the nearest step of Material's shape scale,
  * so one-off radii (14dp, 18dp, 22dp) line up with the rest of the app; Melo keeps [melo].
  */
-fun meloCorner(melo: Dp): Dp = if (MeloDesign.material) MaterialShapeScale.snap(melo) else melo
+fun meloCorner(melo: Dp): Dp = when {
+    MeloDesign.material -> MaterialShapeScale.snap(melo)
+    MeloDesign.brutal -> BrutalTokens.snap(melo)
+    else -> melo
+}
 
-/** A plain rounded shape of [meloCorner]. */
-fun meloRounded(melo: Dp): CornerBasedShape = RoundedCornerShape(meloCorner(melo))
+/** A plain rounded shape of [meloCorner]; under Neo-Brutalism Melo's round corners stay round. */
+fun meloRounded(melo: Dp): CornerBasedShape =
+    if (MeloDesign.brutal) BrutalTokens.shape(melo) else RoundedCornerShape(meloCorner(melo))
 
 /**
  * The Material stand-in for one of Melo's squircles of [radius]: Material has no smoothed
@@ -121,6 +139,7 @@ fun materialCornerShape(radius: Dp): CornerBasedShape =
 /** Melo's squircle (a smoothed corner); under Google, [materialCornerShape]. */
 fun meloSmoothShape(radius: Dp, smoothnessPercent: Int = 60): androidx.compose.ui.graphics.Shape =
     if (MeloDesign.material) materialCornerShape(radius)
+    else if (MeloDesign.brutal) BrutalTokens.shape(radius)
     else racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape(radius, smoothnessPercent)
 
 /** A text size Melo set by eye; under Google, the size of [role] in Material's type scale. */

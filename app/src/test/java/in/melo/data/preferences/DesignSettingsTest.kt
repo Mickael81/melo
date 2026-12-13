@@ -66,4 +66,30 @@ class DesignSettingsTest {
         assertEquals(AppSettings.PROGRESS_GLOW, custom.playerProgressStyle)
         assertEquals(AppSettings.DIAL_TILE_STYLE_GLASS, custom.homeDialTileStyle)
     }
+
+    @Test fun neoBrutalismHidesGlassAndKeepsTheBars() {
+        val brutal = under(QuickTheme.NEO_BRUTALISM)
+        for (setting in DesignOnlySetting.entries) {
+            val kept = setting == DesignOnlySetting.NAV_BAR_STYLE || setting == DesignOnlySetting.FOLD_MINI_PLAYER
+            assertEquals(setting.name, kept, DesignSettings.shows(setting, brutal))
+        }
+    }
+
+    @Test fun neoBrutalismDrawsOneSeekBarAndPlainTiles() {
+        assertEquals(listOf(AppSettings.PROGRESS_PLAIN), DesignSettings.progressStyles(AppSettings.DESIGN_BRUTAL))
+        assertEquals(AppSettings.PROGRESS_PLAIN, DesignSettings.shownProgressStyle(AppSettings.PROGRESS_WAVE, AppSettings.DESIGN_BRUTAL))
+        assertEquals(AppSettings.DIAL_TILE_STYLE_PLAIN, DesignSettings.drawnDialTileStyle(AppSettings.DIAL_TILE_STYLE_GLASS, AppSettings.DESIGN_BRUTAL))
+    }
+
+    @Test fun onlyNeoBrutalismHidesThePlayerColours() {
+        assertFalse(DesignSettings.showsPlayerColours(AppSettings.DESIGN_BRUTAL))
+        assertTrue(DesignSettings.showsPlayerColours(AppSettings.DESIGN_MELO))
+        assertTrue(DesignSettings.showsPlayerColours(AppSettings.DESIGN_MATERIAL))
+    }
+
+    @Test fun hiddenSettingsKeepTheirValuesThroughNeoBrutalismAndBack() {
+        val custom = AppSettings(surfaceStyle = "frost", playerArtworkGradient = true, playerProgressStyle = AppSettings.PROGRESS_GLOW)
+        val back = custom.copy(designSystem = AppSettings.DESIGN_BRUTAL).copy(designSystem = AppSettings.DESIGN_MELO)
+        assertEquals(custom, back)
+    }
 }

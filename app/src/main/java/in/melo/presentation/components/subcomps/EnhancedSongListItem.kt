@@ -189,7 +189,12 @@ fun EnhancedSongListItem(
     val baseContainerColor = containerColorOverride ?: Color.Transparent
     // The playing row is not filled in: it is marked by bars over its artwork and a
     // heavier title, as in Apple Music. A selected row takes a quiet pressed fill.
-    val containerColor = lerpColor(baseContainerColor, colors.pressedFill.compositeOver(colors.surface), selectionVisualProgress)
+    // Neo-Brutalism does fill it: the playing row is a yellow card outlined in ink (other rows stay
+    // plain, so a long list doesn't turn into a wall of boxes).
+    val brutal = `in`.melo.ui.theme.isBrutalDesign()
+    val brutalPlayingFill = `in`.melo.ui.glass.brutalSelectedFill()
+    val restingColor = if (brutal) lerpColor(baseContainerColor, brutalPlayingFill, highlightProgress) else baseContainerColor
+    val containerColor = lerpColor(restingColor, colors.pressedFill.compositeOver(colors.surface), selectionVisualProgress)
     val contentColor = colors.label
     val secondaryContentColor = colors.secondaryLabel
 
@@ -278,6 +283,12 @@ fun EnhancedSongListItem(
                         Modifier.border(
                             width = selectionBorderWidth,
                             color = selectionBorderColor,
+                            shape = surfaceShape
+                        )
+                    } else if (brutal && highlightProgress > 0f) {
+                        Modifier.border(
+                            width = `in`.melo.ui.theme.BrutalTokens.Border,
+                            color = colors.outline.copy(alpha = highlightProgress),
                             shape = surfaceShape
                         )
                     } else {
@@ -385,7 +396,8 @@ fun EnhancedSongListItem(
                         AutoScrollingText(
                             text = song.title,
                             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                            gradientEdgeColor = containerColorOverride ?: colors.background,
+                            gradientEdgeColor = if (brutal) containerColor.compositeOver(colors.background)
+                                else containerColorOverride ?: colors.background,
                         )
 
                     } else {

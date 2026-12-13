@@ -154,7 +154,7 @@ internal fun BoxScope.UnifiedPlayerMiniAndFullLayers(
         if (shouldRenderFullPlayer) {
             val settings by playerViewModel.settings.collectAsStateWithLifecycle()
             CompositionLocalProvider(
-                LocalMaterialTheme provides if (settings.playerArtworkGradient) DarkColorScheme else albumColorScheme,
+                LocalMaterialTheme provides if (settings.playerArtworkGradient && !`in`.melo.ui.theme.isBrutalDesign()) DarkColorScheme else albumColorScheme,
             `in`.melo.presentation.components.player.LocalPlayerArtAccent provides
                 (`in`.melo.presentation.components.player.rememberMeshPalette(currentSong?.albumArtUriString).accent ?: albumColorScheme.primary),
             ) {
@@ -319,7 +319,7 @@ internal fun UnifiedPlayerPrewarmLayer(
         val currentPlaybackQueue by playerViewModel.queueFlow
             .collectAsStateWithLifecycle()
         CompositionLocalProvider(
-            LocalMaterialTheme provides if (settings.playerArtworkGradient) DarkColorScheme else albumColorScheme,
+            LocalMaterialTheme provides if (settings.playerArtworkGradient && !`in`.melo.ui.theme.isBrutalDesign()) DarkColorScheme else albumColorScheme,
             `in`.melo.presentation.components.player.LocalPlayerArtAccent provides
                 (`in`.melo.presentation.components.player.rememberMeshPalette(currentSong?.albumArtUriString).accent ?: albumColorScheme.primary),
         ) {

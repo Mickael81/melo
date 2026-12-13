@@ -16,6 +16,7 @@
  */
 package `in`.melo.ui.glass
 
+import `in`.melo.ui.theme.brutalSurface
 import `in`.melo.ui.theme.MeloMotion
 import android.os.Build
 import android.view.WindowManager
@@ -150,6 +151,18 @@ fun meloMenuColors(): MeloMenuColors {
             pressed = scheme.onSurface.copy(alpha = 0.10f),
         )
     }
+    // Neo-Brutalism: the raised paper, outlined in ink.
+    if (`in`.melo.ui.theme.LocalMeloDesign.current == `in`.melo.ui.theme.MeloDesign.BRUTAL) {
+        return MeloMenuColors(
+            dark = dark,
+            fill = scheme.surfaceContainer,
+            rim = scheme.outline,
+            label = scheme.onSurface,
+            secondaryLabel = scheme.onSurfaceVariant,
+            separator = scheme.outlineVariant,
+            pressed = scheme.onSurface.copy(alpha = 0.10f),
+        )
+    }
     return if (dark) DarkMenu else LightMenu
 }
 
@@ -214,6 +227,10 @@ fun Modifier.meloPopupPanel(shape: Shape, frost: Boolean, colors: MeloMenuColors
     // Material: a menu container, lifted by a soft shadow, with no glass, frost or rim.
     if (`in`.melo.ui.theme.isMaterialDesign()) {
         return shadow(elevation = 3.dp, shape = shape, clip = false).clip(shape).background(colors.fill)
+    }
+    // Neo-Brutalism: an ink-outlined card on a hard offset shadow, no glass and no blur.
+    if (`in`.melo.ui.theme.isBrutalDesign()) {
+        return brutalSurface(shape, colors.fill, colors.rim)
     }
     val pages = LocalPopupBackdrop.current
     if (pages != null && LocalMeloSurface.current.style != MeloSurfaceStyle.SOLID && isGlassSupported()) {
