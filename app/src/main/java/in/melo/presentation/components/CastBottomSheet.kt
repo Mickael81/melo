@@ -38,6 +38,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -1060,9 +1061,15 @@ private fun CastSheetContainer(
                 .then(sheetDragModifier)
                 .nestedScroll(nestedScrollConnection),
             shape = MeloLayout.SheetShape,
-            // Pure black (white in light mode), so the cards on it carry the depth. Read from the
-            // surface's brightness because Now Playing tints its own color scheme from the artwork.
-            color = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color.Black else Color.White
+            // Melo and Apple: pure black (white in light mode), so the cards on it carry the depth,
+            // read from the surface's brightness because Now Playing tints its own color scheme from
+            // the artwork. Google and Neo-Brutalism: the same sheet colour as every other sheet,
+            // and Neo-Brutalism's ink border round it.
+            color = if (`in`.melo.ui.theme.isMaterialDesign() || `in`.melo.ui.theme.isBrutalDesign()) sheetColor()
+            else if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Color.Black else Color.White,
+            border = if (`in`.melo.ui.theme.isBrutalDesign()) {
+                androidx.compose.foundation.BorderStroke(`in`.melo.ui.theme.BrutalTokens.Border, `in`.melo.ui.theme.brutalInk())
+            } else null,
         ) {
             Box(modifier = Modifier.padding(bottom = MeloLayout.Space4)) {
                 content()
@@ -1242,12 +1249,11 @@ private fun ActiveDeviceHero(
     var lastStep by remember(device.id) { mutableIntStateOf(-1) }
     val colors = MaterialTheme.colorScheme
 
-    // One even shape and no rim: the card reads as a surface, not an outline.
+    // The theme's panel: flat under Google, glass under Melo and Apple, outlined under Neo-Brutalism.
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MeloLayout.CardShape)
-            .background(colors.surfaceContainerHigh)
+            .meloPanel(MeloLayout.CardShape, colors.surfaceContainerHigh)
             .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
@@ -1351,8 +1357,7 @@ private fun EmptyDeviceState() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MeloLayout.CardShape)
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+            .meloPanel(MeloLayout.CardShape, MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 20.dp),
@@ -1387,14 +1392,21 @@ private fun CastDeviceRow(
     onSelect: () -> Unit,
     onDisconnect: () -> Unit
 ) {
+    val material = `in`.melo.ui.theme.isMaterialDesign()
     val (containerColor, onContainer) = when {
         device.isSelected -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-        device.isBluetooth -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        device.isBluetooth && material -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        // Melo, Apple and Neo-Brutalism: an unchosen device is the page's own card.
+        !material -> pageCardColor(MaterialTheme.colorScheme.surfaceContainer) to MaterialTheme.colorScheme.onSurface
         else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurface
     }
+    val rowBorder = if (`in`.melo.ui.theme.isBrutalDesign()) {
+        androidx.compose.foundation.BorderStroke(`in`.melo.ui.theme.BrutalTokens.Border, `in`.melo.ui.theme.brutalInk())
+    } else null
 
     val isActiveDevice = device.isSelected && device.connectionState == MediaRouter.RouteInfo.CONNECTION_STATE_CONNECTED
-    val scallopShape = RoundedStarShape(sides = 8, curve = 0.10, rotation = 0f)
+    // The turning scallop is Material Expressive's; the other themes keep the plain disc.
+    val scallopShape = if (material) RoundedStarShape(sides = 8, curve = 0.10, rotation = 0f) else CircleShape
 
     // Animaciones
     val infiniteRotation = rememberInfiniteTransition(label = "activeDeviceRotation")
@@ -1436,6 +1448,8 @@ private fun CastDeviceRow(
                 }
             ),
         color = containerColor,
+        shape = CircleShape,
+        border = rowBorder,
     ) {
         // Usamos Row con IntrinsicSize.Min para que la altura se adapte al contenido de texto
         // pero permita que el icono se centre verticalmente de forma real.
@@ -1458,7 +1472,7 @@ private fun CastDeviceRow(
                     modifier = Modifier
                         .matchParentSize()
                         .graphicsLayer(
-                            rotationZ = if (isActiveDevice) rotation else 0f,
+                            rotationZ = if (isActiveDevice && material) rotation else 0f,
                             scaleX = backgroundScale,
                             scaleY = backgroundScale
                         )
@@ -1585,8 +1599,7 @@ private fun BadgeChip(
 ) {
     Row(
         modifier = Modifier
-            .clip(MeloLayout.PillShape)
-            .background(contentColor.copy(alpha = MeloAlpha.Divider))
+            .meloTagSurface(MeloLayout.PillShape)
             .padding(horizontal = MeloLayout.Space3, vertical = MeloLayout.Space2),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(MeloLayout.Space2)
@@ -1667,15 +1680,18 @@ private fun QuickSettingTile(
         label = "iconTint"
     )
 
-    Surface(
+    val brutalInk = if (`in`.melo.ui.theme.isBrutalDesign()) `in`.melo.ui.theme.brutalInk() else null
+    Box(
         modifier = modifier
             .height(64.dp)
             // One shape on and off; the icon disc alone says which state the radio is in.
+            // The theme's panel, as the volume card beside it.
+            .meloPanel(MeloLayout.CardShape, containerColor)
             .clip(MeloLayout.CardShape)
             .clickable(onClick = onClick),
-        color = containerColor,
-        contentColor = contentColor
+        contentAlignment = Alignment.CenterStart,
     ) {
+      androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides contentColor) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1685,6 +1701,7 @@ private fun QuickSettingTile(
             Box(
                 modifier = Modifier
                     .size(36.dp)
+                    .then(if (brutalInk != null) Modifier.border(`in`.melo.ui.theme.BrutalTokens.Rule, brutalInk, CircleShape) else Modifier)
                     .clip(CircleShape)
                     .background(iconBoxColor),
                 contentAlignment = Alignment.Center
@@ -1716,6 +1733,7 @@ private fun QuickSettingTile(
                 )
             }
         }
+      }
     }
 }
 
