@@ -1227,14 +1227,10 @@ internal fun FullPlayerPortraitContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceAround
         ) {
-            // On a phone the cover runs the width and the cap rarely bites. Wider than a phone,
-            // the cap would leave a wide card cropping the art: the cover stays square instead.
-            val squareCover = `in`.melo.sharedui.adaptive.currentWindowLayout.widthClass !=
-                `in`.melo.sharedui.adaptive.WidthClass.Compact
-            albumCoverSection(
-                if (squareCover) Modifier.heightIn(max = coverMax).then(Modifier.widthIn(max = coverMax))
-                else Modifier.heightIn(max = coverMax)
-            )
+            // On a phone the cover runs the width and the cap rarely bites. Where it does, as in
+            // the side player beside the pages, a width-wide card would crop the art to a band:
+            // the cover stays a square as tall as the cap, centred, so the whole art shows.
+            albumCoverSection(Modifier.heightIn(max = coverMax).then(Modifier.widthIn(max = coverMax)))
             Box(Modifier.onSizeChanged { deckHeightPx = it.height }) {
                 PlayerDeck(songMetadataSection, lyricStripSection, playerProgressSection, controlsSection)
             }
