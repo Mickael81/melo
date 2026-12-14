@@ -141,6 +141,12 @@ data class Discovery(
     val hasMore: Boolean get() = nextPage != null || youTubeNext != null
     /** YouTube Music is read: the only source with videos, so the Videos tab shows only then. */
     val searchesYouTube: Boolean get() = activeSource == SearchSource.All || activeSource == SearchSource.YouTubeMusic
+    /**
+     * The tab actually shown and searched. Videos come only from YouTube Music, so when the source in
+     * use stops reading it (Spotify signed in while Spotify was picked, say) Videos falls back to All.
+     */
+    val activeFilter: `in`.melo.data.model.SearchFilterType get() =
+        if (filter == `in`.melo.data.model.SearchFilterType.VIDEOS && !searchesYouTube) `in`.melo.data.model.SearchFilterType.ALL else filter
 }
 
 data class AccountUi(
@@ -2647,12 +2653,12 @@ class MeloModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     private fun searchKey(query: String): String = discovery.value.let {
-        "${it.activeSource}|${it.spotifyEnabled}|${it.filter}|${query.lowercase()}"
+        "${it.activeSource}|${it.spotifyEnabled}|${it.activeFilter}|${query.lowercase()}"
     }
 
     /** Another tab: its own search for the text shown, at once. */
     fun setSearchFilter(filter: `in`.melo.data.model.SearchFilterType) {
-        if (discovery.value.filter == filter) return
+        if (discovery.value.activeFilter == filter) return
         mutableDiscovery.update { it.copy(filter = filter) }
         search(discovery.value.query, debounce = false)
     }
@@ -2718,7 +2724,7 @@ class MeloModel(private val app: Application) : AndroidViewModel(app) {
      */
     private fun loadResults(query: String, debounce: Boolean) {
         val choice = discovery.value.activeSource
-        val filter = discovery.value.filter
+        val filter = discovery.value.activeFilter
         val kind = filter.searchKind()
         val key = searchKey(query)
         searchJob = viewModelScope.launch {
@@ -2733,6 +2739,7 @@ class MeloModel(private val app: Application) : AndroidViewModel(app) {
             val device = emptyList<Music>()
             val failures = ArrayList<Throwable>()
             var pending = (if (spotify != null) 1 else 0) + (if (withYouTube) (if (filter == SearchFilter.ALL) 2 else 1) else 0)
+            val asked = pending > 0
             fun publish() {
                 val youTube = (youTubeMixed.orEmpty() + youTubeSongs.orEmpty()).distinctBy(Music::id)
                 val fromSpotify = spotifyItems?.filter { kind == null || it.kind == kind }
@@ -2749,9 +2756,10 @@ class MeloModel(private val app: Application) : AndroidViewModel(app) {
                 if (finished && results.isEmpty() && failures.isNotEmpty()) { showLocalResults(query, readableSearchFailure(failures.first())); return }
                 if (!finished && results.isEmpty()) return
                 mutableDiscovery.update { it.copy(loading = !finished, results = results, error = null) }
-                if (finished && failures.isEmpty()) searchCache[key] = discovery.value
+                if (finished && failures.isEmpty() && asked) searchCache[key] = discovery.value
             }
-            if (device.isNotEmpty()) publish()
+            // No source to ask (Spotify chosen while its session is still opening): say so instead of spinning.
+            if (device.isNotEmpty() || pending == 0) publish()
             // Each source writes on the main thread, so the merges never overlap.
             fun <T> source(name: String, read: suspend () -> T, keep: (T) -> Unit) = launch {
                 val result = try { Result.success(read()) } catch (cancelled: CancellationException) { throw cancelled } catch (failure: Exception) { Result.failure(failure) }
@@ -2803,7 +2811,7 @@ class MeloModel(private val app: Application) : AndroidViewModel(app) {
         mutableDiscovery.update { it.copy(loading = true, error = null) }
         searchJob = viewModelScope.launch {
             val locale = app.resources.configuration.locales.get(0) ?: Locale.getDefault()
-            val filter = state.filter
+            val filter = state.activeFilter
             val kind = filter.searchKind()
             val spotify = async { spotifyToken?.let { token -> remote?.let { source -> runCatching { source.search(query, locale, token) } } } }
             val youTube = async(Dispatchers.IO) {
