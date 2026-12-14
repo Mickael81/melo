@@ -213,7 +213,8 @@ object MeloIcons {
     val Clear: ImageVector get() = if (MeloDesign.material) androidx.compose.material.icons.Icons.Rounded.Clear else sfClear
     private val sfClear: ImageVector by lazy { bold(SfSymbols.Monochrome.SFXmark) }
     val ClearAll: ImageVector get() = if (MeloDesign.material) androidx.compose.material.icons.Icons.Rounded.ClearAll else sfClearAll
-    private val sfClearAll: ImageVector by lazy { bold(SfSymbols.Monochrome.SFXmark) }
+    // A trash can, not a cross: a cross reads as closing the queue.
+    private val sfClearAll: ImageVector by lazy { bold(SfSymbols.Monochrome.SFTrash) }
     val Close: ImageVector get() = if (MeloDesign.material) androidx.compose.material.icons.Icons.Rounded.Close else sfClose
     private val sfClose: ImageVector by lazy { bold(SfSymbols.Monochrome.SFXmark) }
     val CloudOff: ImageVector get() = if (MeloDesign.material) androidx.compose.material.icons.Icons.Rounded.CloudOff else sfCloudOff

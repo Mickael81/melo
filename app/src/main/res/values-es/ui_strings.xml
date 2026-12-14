@@ -277,9 +277,9 @@
     <string name="queue_recommendations_no_new">No se encontraron nuevas recomendaciones. Inténtalo de nuevo.</string>
     <string name="queue_tracks_empty">La cola está vacía por ahora.</string>
     <plurals name="queue_tracks_lined_up">
-        <item quantity="one">1 canción en espera.</item>
-        <item quantity="many">%d canciones en espera.</item>
-        <item quantity="other">%d canciones en espera.</item>
+        <item quantity="one">1 canción en espera</item>
+        <item quantity="many">%d canciones en espera</item>
+        <item quantity="other">%d canciones en espera</item>
     </plurals>
     <string name="search_action_clear_all">Borrar todo</string>
     <string name="search_artist_kind">Artista</string>
