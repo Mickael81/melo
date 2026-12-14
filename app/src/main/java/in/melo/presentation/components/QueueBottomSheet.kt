@@ -257,7 +257,7 @@ fun QueueBottomSheet(
     val isRefreshingRecommendations by remember(viewModel) { viewModel.isRefreshingRecommendations }.collectAsStateWithLifecycle()
     val showQueueHistory = settingsState.showQueueHistory
 
-    // The list holds a window of the queue around the playing song, as Dial's does: up to
+    // The list holds a window of the queue around the playing song: up to
     // QUEUE_HISTORY_SHOWN played songs above it (when history is on), every song added by hand,
     // QUEUE_CONTEXT_SHOWN songs of the album or playlist and QUEUE_AUTOPLAY_SHOWN autoplay songs.
     // Scrolling to the foot of the list lets more in. The window is one run of the queue, so a
@@ -575,7 +575,7 @@ fun QueueBottomSheet(
         activeKeys?.getOrNull(index) ?: (queueIndexOffset + index).toLong()
 
     // The list's entries in order: a song by its place in displaySongs, or a heading by its key.
-    // The playing song has no row, as in Dial: the header above the list shows it.
+    // The playing song has no row: the header above the list shows it.
     val autoplayOn = settingsState.autoplaySimilarSongs
     val queuedHeadingAt = if (currentSongDisplayIndex >= 0 && queuedCountNow > 0) currentSongDisplayIndex + 1 else -1
     val autoplayHeadingAt = when {
@@ -1311,7 +1311,7 @@ private fun QueueHeaderSection(
                     ),
                     color = queueInk()
                 )
-                // Just "Queue", as in Dial: the list itself shows what is lined up.
+                // Just "Queue": the list itself shows what is lined up.
             }
             if (canRefreshRecommendations) {
                 val refreshLabel = stringResource(R.string.queue_cd_refresh_recommendations)
@@ -2097,7 +2097,7 @@ fun QueuePlaylistSongItem(
     }
 }
 
-/** How much of the queue its list shows at first, around the playing song (Dial's limits). */
+/** How much of the queue its list shows at first, around the playing song. */
 private const val QUEUE_HISTORY_SHOWN = 25
 private const val QUEUE_CONTEXT_SHOWN = 25
 private const val QUEUE_AUTOPLAY_SHOWN = 10

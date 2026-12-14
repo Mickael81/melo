@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The settings pages grouped as Dial groups them: account and integrations, player, layout, downloads, miscellaneous. -->
+<!-- The settings pages grouped: account and integrations, player, layout, downloads, miscellaneous. -->
 <resources>
     <string name="settings_account_integrations_title">Cuenta e integraciones</string>
     <string name="settings_category_player_subtitle">Pantalla de reproducción, gestos y letras</string>

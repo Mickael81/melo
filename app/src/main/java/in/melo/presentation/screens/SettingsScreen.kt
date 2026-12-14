@@ -197,8 +197,8 @@ fun SettingsScreen(model: MeloModel, navController: NavHostController) {
 
 /**
  * Who is signed in, which leads to the accounts and every service Melo works with, the switch used
- * most and how good the stream is, then the pages grouped by what they are about, as Dial lays out
- * its settings: listening, then the look, then the app itself.
+ * most and how good the stream is, then the pages grouped by what they are about:
+ * listening, then the look, then the app itself.
  */
 @Composable
 private fun SettingsOverview(model: MeloModel, navController: NavHostController) {

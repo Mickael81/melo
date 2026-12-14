@@ -389,7 +389,7 @@ internal fun HomeSpeedDial(
                     onCustomize = onCustomize,
                 )
             } else if (showHeading) {
-                // Dial leaves a little breathing room above the first row of art.
+                // A little breathing room above the first row of art.
                 Spacer(Modifier.height(MeloLayout.Space4))
             }
 

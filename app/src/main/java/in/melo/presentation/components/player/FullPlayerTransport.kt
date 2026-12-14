@@ -336,7 +336,7 @@ private fun BottomToggleRow(
     onAutoplayToggle: () -> Unit,
 ) {
     val isFavorite = isFavoriteProvider()
-    // While the queue is open the row holds what shapes the queue, as Dial's does:
+    // While the queue is open the row holds what shapes the queue:
     // Repeat, Shuffle and Autoplay. It goes back to Shuffle, Repeat and the heart as the queue closes.
     val queueOpen by remember { derivedStateOf { `in`.melo.presentation.components.QueueDeck.shown >= 0.5f } }
     val reducedMotion = `in`.melo.presentation.utils.LocalReducedMotion.current
