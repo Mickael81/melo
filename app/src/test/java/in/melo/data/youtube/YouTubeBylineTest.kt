@@ -64,6 +64,21 @@ class YouTubeBylineTest {
         assertEquals(214_000, row.durationMs)
     }
 
+    @Test
+    fun listRowsNeverTakeALikeCountForTheArtist() {
+        val title = JSONObject().put("text", "Take Me to Your Heart")
+            .put("navigationEndpoint", JSONObject().put("watchEndpoint", JSONObject().put("videoId", "abc123")))
+        fun column(runs: JSONArray) = JSONObject().put("musicResponsiveListItemFlexColumnRenderer",
+            JSONObject().put("text", JSONObject().put("runs", runs)))
+        val renderer = JSONObject().put("flexColumns", JSONArray()
+            .put(column(JSONArray().put(title)))
+            .put(column(runs("Video", " • ", "229K likes", " • ", "3:33"))))
+        val row = parseTrackRow(renderer)!!
+        assertEquals("", row.subtitle)
+        assertEquals("", row.album)
+        assertEquals(213_000, row.durationMs)
+    }
+
     private fun runs(vararg texts: String): JSONArray = JSONArray().apply {
         texts.forEach { put(JSONObject().put("text", it)) }
     }
