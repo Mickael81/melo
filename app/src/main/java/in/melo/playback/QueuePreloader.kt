@@ -184,6 +184,11 @@ internal class PlaybackRecovery(
         stuckRecovery(error, stuckReopens)?.let { action -> if (player.playWhenReady) { recoverStuck(action); return } }
         if (player.playWhenReady && rescueElsewhere(error)) return
         permanentYouTubeFailure(error)?.let { failure -> if (player.playWhenReady) { skipUnplayable(failure); return } }
+        // A file that has gone is not a network fault: waiting and asking again cannot bring it back.
+        if (player.playWhenReady && isMissingLocalFile(error.errorCode, player.currentMediaItem?.localConfiguration?.uri?.scheme)) {
+            skipMissingFile()
+            return
+        }
         val now = android.os.SystemClock.elapsedRealtime()
         if (now - lastFailureAt > STABLE_PLAYBACK_MS) attempts = 0
         lastFailureAt = now
@@ -265,6 +270,19 @@ internal class PlaybackRecovery(
             delay(SKIP_SETTLE_MS)
             if (player.currentMediaItemIndex != index || player.playerError == null) return@launch
             PlaybackSkips.announce(skip)
+            if (++skippedInARow > MAX_SKIPS_IN_A_ROW || !player.hasNextMediaItem()) return@launch
+            player.seekToNextMediaItem()
+            player.prepare()
+        }
+    }
+
+    /** Moves past a local track whose file is gone, so the queue carries on instead of stopping on it. */
+    private fun skipMissingFile() {
+        val index = player.currentMediaItemIndex
+        `in`.melo.data.diagnostics.DiagnosticLog.record("skip", "reason=missing_file")
+        retry = scope.launch {
+            delay(SKIP_SETTLE_MS)
+            if (player.currentMediaItemIndex != index || player.playerError == null) return@launch
             if (++skippedInARow > MAX_SKIPS_IN_A_ROW || !player.hasNextMediaItem()) return@launch
             player.seekToNextMediaItem()
             player.prepare()
@@ -372,3 +390,7 @@ internal fun stuckRecovery(error: PlaybackException, reopened: Int): StuckRecove
         else -> StuckRecovery.Next
     }
 }
+
+/** Whether [errorCode] on an item with this address [scheme] means a local file that is no longer there. */
+internal fun isMissingLocalFile(errorCode: Int, scheme: String?): Boolean =
+    errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND && (scheme == "content" || scheme == "file")

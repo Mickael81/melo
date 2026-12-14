@@ -37,4 +37,12 @@ class StuckRecoveryTest {
         assertNull(stuckRecovery(stuck(StuckPlayerException.STUCK_SUPPRESSED), reopened = 0))
         assertNull(stuckRecovery(PlaybackException("dropped", null, PlaybackException.ERROR_CODE_TIMEOUT), reopened = 0))
     }
+
+    @Test fun aMissingLocalFileIsSkippedButAMissingNetworkTrackIsNot() {
+        val gone = PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND
+        assertEquals(true, isMissingLocalFile(gone, "content"))
+        assertEquals(true, isMissingLocalFile(gone, "file"))
+        assertEquals(false, isMissingLocalFile(gone, "https"))
+        assertEquals(false, isMissingLocalFile(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, "content"))
+    }
 }
