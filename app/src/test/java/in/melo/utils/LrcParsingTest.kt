@@ -43,4 +43,12 @@ class LrcParsingTest {
             Locale.setDefault(before)
         }
     }
+
+    @Test fun theOffsetHeaderMovesEveryLineAndWord() {
+        val lines = checkNotNull(LyricsUtils.parseLyrics("[offset:+500]\n[00:10.00]<00:10.00>One <00:10.80>two\n[00:00.20]Start").synced)
+        assertEquals(listOf(0, 9_500), lines.map { it.time })
+        assertEquals(listOf(9_500, 10_300), checkNotNull(lines[1].words).map { it.time })
+        val later = checkNotNull(LyricsUtils.parseLyrics("[offset:-250]\n[00:01.00]Late").synced)
+        assertEquals(1_250, later.single().time)
+    }
 }

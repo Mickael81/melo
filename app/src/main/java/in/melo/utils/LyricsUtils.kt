@@ -78,7 +78,7 @@ object LyricsUtils {
     private val LRC_WORD_REGEX = Pattern.compile("<(\\d{1,3}):(\\d{2})[.:](\\d{2,3})>([^<]*)")
     private val LRC_WORD_TAG_REGEX = Regex("<\\d{1,3}:\\d{2}[.:]\\d{2,3}>")
     private val LRC_WORD_SPLIT_REGEX = Regex("(?=<\\d{1,3}:\\d{2}[.:]\\d{2,3}>)")
-    private val LRC_TIMESTAMP_TAG_REGEX = Regex("\\[\\d{1,2}:\\d{2}(?:[.:]\\d{1,3})?]")
+    private val LRC_TIMESTAMP_TAG_REGEX = Regex("\\[\\d{1,3}:\\d{2}(?:[.:]\\d{1,3})?]")
     private val UNTIMED_HEADER_REGEX = Regex("^lyrics\\s*[:：]?$", RegexOption.IGNORE_CASE)
     private val TRANSLATION_CREDIT_REGEX = Regex("^\\s*by\\s*[:：].+", RegexOption.IGNORE_CASE)
     private val LRC_METADATA_PATTERN = Pattern.compile("^\\[[a-zA-Z]+:.*]$")
@@ -241,6 +241,13 @@ object LyricsUtils {
             }
         }
 
+        // [offset:+500] moves every line 500 ms earlier, as LRC players read it.
+        val offsetMs = lrcOffsetMs(lyricsText)
+        if (offsetMs != 0L && syncedLines.isNotEmpty()) {
+            val shift = { time: Int -> (time - offsetMs).coerceAtLeast(0).toInt() }
+            syncedLines.replaceAll { line -> line.copy(time = shift(line.time), words = line.words?.map { it.copy(time = shift(it.time)) }) }
+        }
+
         // Every line stamped with one moment is untimed text dressed as LRC: shown as synced it
         // never moves, and pairing would take every other line for a translation.
         if (isSynced && syncedLines.size > 2 && syncedLines.all { it.time == syncedLines.first().time }) {
@@ -275,6 +282,12 @@ object LyricsUtils {
     }
 
     /** An LRC stamp's parts as milliseconds: "5" tenths, "50" hundredths and "500" thousandths all mean half a second. */
+    /** The LRC [offset:] header in milliseconds; positive shows the lines sooner. 0 when absent. */
+    internal fun lrcOffsetMs(text: String): Long = text.lineSequence()
+        .map(String::trim)
+        .firstOrNull { it.startsWith("[offset:", ignoreCase = true) && it.endsWith("]") }
+        ?.substring(8)?.removeSuffix("]")?.trim()?.removePrefix("+")?.toLongOrNull() ?: 0L
+
     internal fun lrcMillis(minutes: String?, seconds: String?, fraction: String?): Long {
         val whole = (minutes?.toLongOrNull() ?: 0) * 60_000 + (seconds?.toLongOrNull() ?: 0) * 1_000
         val part = fraction?.takeIf(String::isNotEmpty) ?: return whole
