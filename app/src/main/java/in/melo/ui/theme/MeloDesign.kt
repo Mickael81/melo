@@ -217,6 +217,7 @@ enum class MaterialColorSource {
 }
 
 /** The Material design's colours: the wallpaper's where Android offers them, Material's baseline otherwise. */
+@android.annotation.SuppressLint("NewApi") // the wallpaper branch is reached only when forSdk(sdk) says Android 12 or later
 fun materialColorScheme(context: Context, dark: Boolean, sdk: Int = Build.VERSION.SDK_INT): ColorScheme =
     when (MaterialColorSource.forSdk(sdk)) {
         MaterialColorSource.WALLPAPER ->
