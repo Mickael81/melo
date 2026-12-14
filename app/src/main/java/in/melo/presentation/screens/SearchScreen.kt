@@ -114,7 +114,7 @@ fun SearchScreen(
     val navBarCompactMode by ui.navBarCompactMode.collectAsStateWithLifecycle()
     val saved by model.favorites.collectAsStateWithLifecycle()
     var searchQuery by rememberSaveable { mutableStateOf(discovery.query) }
-    val filter = discovery.filter
+    val filter = discovery.activeFilter
     var selected by remember { mutableStateOf<Song?>(null) }
     val keyboard = LocalSoftwareKeyboardController.current
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -185,7 +185,9 @@ fun SearchScreen(
         // The long-click handler of the card already vibrates.
         optionsFor = it
     }
-    LaunchedEffect(listState, results.size, discovery.hasMore) {
+    // Restarted when a page finishes too: a page that added nothing new (all of another kind, or
+    // already shown) leaves the list as short as it was, and nothing would scroll to ask again.
+    LaunchedEffect(listState, results.size, discovery.hasMore, discovery.loading) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
             .distinctUntilChanged()
             .collect { last -> if (discovery.hasMore && last >= listState.layoutInfo.totalItemsCount - 6) model.searchNext() }
