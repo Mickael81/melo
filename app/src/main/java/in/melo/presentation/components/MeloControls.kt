@@ -8,6 +8,8 @@
  */
 package `in`.melo.presentation.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,7 +18,6 @@ import `in`.melo.ui.glass.LocalMeloAlertAction
 import `in`.melo.ui.glass.MeloAlertAction
 import `in`.melo.ui.theme.MeloTextSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.padding
@@ -34,7 +35,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -298,7 +298,7 @@ private fun MeloAlertWord(
             .fillMaxWidth()
             .heightIn(min = 44.dp)
             .alpha(if (enabled) 1f else MeloAlpha.Disabled)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MeloLayout.CardShape)
             .pressShadeFill(interactionSource)
             .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = MeloLayout.Space2),

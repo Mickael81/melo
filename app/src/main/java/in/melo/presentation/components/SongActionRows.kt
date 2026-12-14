@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import `in`.melo.R
 import `in`.melo.ui.theme.MeloLayout
+import `in`.melo.ui.theme.MeloTextSize
 import `in`.melo.ui.theme.artworkOutline
 
 /** True while the rows are drawn in a popover menu rather than on a sheet. */
@@ -123,7 +124,7 @@ private fun MenuRow(icon: ImageVector, label: String, value: String?, tint: Colo
         Text(
             text = label,
             color = (if (tint == null) colors.label else colors.label).copy(alpha = alpha),
-            style = if (`in`.melo.ui.theme.isMaterialDesign()) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 21.sp, letterSpacing = (-0.3).sp),
+            style = if (`in`.melo.ui.theme.isMaterialDesign()) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyLarge.copy(fontSize = MeloTextSize.Title, lineHeight = 21.sp, letterSpacing = (-0.3).sp),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),

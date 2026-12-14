@@ -89,6 +89,7 @@ import `in`.melo.data.model.toMusic
 import `in`.melo.R
 import `in`.melo.ui.glass.MeloAlertDialog
 import `in`.melo.ui.theme.MeloLayout
+import `in`.melo.ui.theme.MeloTextSize
 import `in`.melo.data.model.Song
 import `in`.melo.data.model.Album
 import `in`.melo.data.model.Artist
