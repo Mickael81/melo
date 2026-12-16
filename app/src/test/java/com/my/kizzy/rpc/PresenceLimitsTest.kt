@@ -96,17 +96,19 @@ class PresenceLimitsTest {
         assertNull("an empty artist must send no state", activity.state)
         assertNull("hover text without an image", activity.assets!!.largeText)
         assertNull("an end before the start", activity.timestamps!!.end)
-        assertEquals(1_000L, activity.timestamps!!.start)
+        assertEquals(1_000L, activity.timestamps.start)
         assertTrue(activity.buttons!!.single()!!.length <= 32)
         assertEquals("123", activity.applicationId)
     }
 
     @Test fun presenceWithoutButtonsHasNoButtonFields() {
         val presence = KizzyRPC.buildPresence(name = "Melo", state = "Artist", details = "Song", largeImage = null, smallImage = null)
-        val json = Json { encodeDefaults = true }.encodeToJsonElement(Presence.serializer(), presence).jsonObject
+        val json = encodingJson.encodeToJsonElement(Presence.serializer(), presence).jsonObject
         val activity = json["activities"]!!.jsonArray.single().jsonObject
         assertEquals("null", activity["buttons"].toString())
         assertEquals("null", activity["metadata"].toString())
         assertEquals("Song", activity["details"]!!.jsonPrimitive.content)
     }
+
+    private val encodingJson = Json { encodeDefaults = true }
 }

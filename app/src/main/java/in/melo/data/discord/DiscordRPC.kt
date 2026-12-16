@@ -115,7 +115,7 @@ class DiscordRPC(
             // Only a public web picture: a device file's artwork, or one served by a
             // private server, sends none and Discord draws the application's icon.
             largeImage = publicArtworkUrl(track.artworkUrl)?.takeIf { DiscordApplication.ID.isNotBlank() }
-                ?.let(RpcImage::ExternalImage),
+                ?.let { RpcImage.ExternalImage(it) },
             smallImage = null,
             // The card's third line, absent for ordinary lossy streams.
             largeText = audioQuality,

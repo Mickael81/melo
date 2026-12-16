@@ -32,11 +32,14 @@ sealed class RpcImage {
      * time the mirror request failed. With no image the card shows the
      * application's icon instead.
      */
-    class ExternalImage(
+    class ExternalImage internal constructor(
         val image: String,
-        private val fallbackDiscordAsset: String? = null,
-        private val cache: ArtworkCache = ArtworkCache.shared,
+        private val fallbackDiscordAsset: String?,
+        private val cache: ArtworkCache,
     ) : RpcImage() {
+        constructor(image: String, fallbackDiscordAsset: String? = null) :
+            this(image, fallbackDiscordAsset, ArtworkCache.shared)
+
         override suspend fun resolveImage(resolveExternalImage: suspend (String) -> String?): String? {
             val asset = cache.getOrFetch(image) { resolveExternalImage(image) }
             return when {

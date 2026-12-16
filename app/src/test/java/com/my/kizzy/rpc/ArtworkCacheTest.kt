@@ -20,14 +20,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ArtworkCacheTest {
-    @Test fun aHitIsNotFetchedAgain() = runBlocking {
+    @Test fun aHitIsNotFetchedAgain(): Unit = runBlocking {
         val cache = ArtworkCache()
         var fetches = 0
         repeat(3) { assertEquals("mp:a", cache.getOrFetch("a") { fetches++; "mp:a" }) }
         assertEquals(1, fetches)
     }
 
-    @Test fun aFailureIsRememberedForAWhile() = runBlocking {
+    @Test fun aFailureIsRememberedForAWhile(): Unit = runBlocking {
         var now = 0L
         val cache = ArtworkCache(failureTtlMs = 1_000, clock = { now })
         var fetches = 0
@@ -38,22 +38,22 @@ class ArtworkCacheTest {
         assertEquals(2, fetches)
     }
 
-    @Test fun theCacheIsBounded() = runBlocking {
+    @Test fun theCacheIsBounded(): Unit = runBlocking {
         val cache = ArtworkCache(capacity = 2)
         var fetches = 0
         for (key in listOf("a", "b", "c", "a")) cache.getOrFetch(key) { fetches++; "mp:$key" }
         assertEquals("the oldest entry should have gone", 4, fetches)
     }
 
-    @Test fun aCancellationIsNotCachedAsAFailure() = runBlocking {
+    @Test fun aCancellationIsNotCachedAsAFailure(): Unit = runBlocking {
         val cache = ArtworkCache()
         val thrown = runCatching { cache.getOrFetch("a") { throw CancellationException("replaced") } }.exceptionOrNull()
         assertTrue(thrown is CancellationException)
         assertEquals("mp:a", cache.getOrFetch("a") { "mp:a" })
     }
 
-    @Test fun aFailedMirrorSendsNoImageRatherThanABrokenOne() = runBlocking {
-        val image = RpcImage.ExternalImage("https://i.ytimg.com/vi/x/hq.jpg", cache = ArtworkCache())
+    @Test fun aFailedMirrorSendsNoImageRatherThanABrokenOne(): Unit = runBlocking {
+        val image = RpcImage.ExternalImage("https://i.ytimg.com/vi/x/hq.jpg", fallbackDiscordAsset = null, cache = ArtworkCache())
         assertNull(image.resolveImage { null })
     }
 

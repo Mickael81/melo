@@ -81,7 +81,7 @@ class DiscordWebSocketTest {
     private fun JsonObject.details(): String? =
         this["d"]!!.jsonObject["activities"]!!.jsonArray.firstOrNull()?.jsonObject?.get("details")?.jsonPrimitive?.content
 
-    @Test fun identifiesWithTheChosenStatusAndPublishes() = runBlocking {
+    @Test fun identifiesWithTheChosenStatusAndPublishes(): Unit = runBlocking {
         val socket = socket()
         scope.launch { socket.sendActivity(presence("Song", status = "dnd")) }
         val connection = assertNotNull(gateway.nextConnection())
@@ -96,7 +96,7 @@ class DiscordWebSocketTest {
         assertEquals("Song", update.details())
     }
 
-    @Test fun neverLogsTheTokenAndResumesWithReplay() = runBlocking {
+    @Test fun neverLogsTheTokenAndResumesWithReplay(): Unit = runBlocking {
         val records = CopyOnWriteArrayList<String>()
         val logger = Logger.getLogger(DiscordWebSocket::class.java.name)
         val handler = object : Handler() {
@@ -210,7 +210,7 @@ class DiscordWebSocketTest {
         assertNotNull(gateway.nextConnection(3_000))
     }
 
-    @Test fun theSameCardIsNotSentTwice() = runBlocking {
+    @Test fun theSameCardIsNotSentTwice(): Unit = runBlocking {
         val socket = socket()
         val (connection, _) = openSession(socket)
         socket.sendActivity(presence("Song", start = 1_000_000))
@@ -223,7 +223,7 @@ class DiscordWebSocketTest {
         assertNotNull(connection.expectOp(3))
     }
 
-    @Test fun rapidPushesCollapseOntoTheNewest() = runBlocking {
+    @Test fun rapidPushesCollapseOntoTheNewest(): Unit = runBlocking {
         val socket = socket(FAST.copy(presenceBurst = 1, presenceRefillMs = 500))
         val (connection, _) = openSession(socket)
         socket.sendActivity(presence("A"))
@@ -236,7 +236,7 @@ class DiscordWebSocketTest {
         assertNull("a superseded card was sent", connection.expectOp(3, timeoutMs = 700))
     }
 
-    @Test fun clearingKeepsTheChosenStatus() = runBlocking {
+    @Test fun clearingKeepsTheChosenStatus(): Unit = runBlocking {
         val socket = socket()
         val (connection, _) = openSession(socket)
         socket.sendActivity(presence("Song", status = "idle"))
