@@ -339,6 +339,14 @@
     <string name="settings_lyrics_screen_section">Tela de letras</string>
     <string name="settings_navigation_bar_section">Barra de navegação</string>
     <string name="settings_now_playing_section">Tocando agora</string>
+    <string name="settings_preview_caption">Prévia</string>
+    <string name="settings_preview_player_description">Prévia do player com estes ajustes</string>
+    <string name="settings_preview_hide">Ocultar prévia</string>
+    <string name="settings_preview_show">Mostrar prévia</string>
+    <string name="settings_preview_sample_title">Música de exemplo</string>
+    <string name="settings_preview_sample_artist">Melo</string>
+    <string name="settings_preview_page_description">Uma página da Biblioteca com estes ajustes</string>
+    <string name="settings_preview_home_description">O Início com estes ajustes do Speed Dial e da barra de abas</string>
     <string name="settings_player_artwork_gradient_title">Gradiente da capa no player</string>
     <string name="settings_player_artwork_gradient_subtitle">Mescla as cores da capa atrás do player</string>
     <string name="settings_player_backdrop_title">Plano de fundo do player</string>

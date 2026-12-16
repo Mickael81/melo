@@ -339,6 +339,14 @@
     <string name="settings_lyrics_screen_section">Écran des paroles</string>
     <string name="settings_navigation_bar_section">Barre de navigation</string>
     <string name="settings_now_playing_section">En cours de lecture</string>
+    <string name="settings_preview_caption">Aperçu</string>
+    <string name="settings_preview_player_description">Aperçu du lecteur avec ces réglages</string>
+    <string name="settings_preview_hide">Masquer l\'aperçu</string>
+    <string name="settings_preview_show">Afficher l\'aperçu</string>
+    <string name="settings_preview_sample_title">Morceau d\'exemple</string>
+    <string name="settings_preview_sample_artist">Melo</string>
+    <string name="settings_preview_page_description">Une page Bibliothèque avec ces réglages</string>
+    <string name="settings_preview_home_description">L\'accueil avec ces réglages de Speed Dial et de barre d\'onglets</string>
     <string name="settings_player_artwork_gradient_title">Dégradé de la pochette</string>
     <string name="settings_player_artwork_gradient_subtitle">Diffuser les couleurs de la pochette derrière le lecteur</string>
     <string name="settings_player_backdrop_title">Arrière-plan du lecteur</string>

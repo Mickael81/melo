@@ -339,6 +339,14 @@
     <string name="settings_lyrics_screen_section">Schermata testi</string>
     <string name="settings_navigation_bar_section">Barra di navigazione</string>
     <string name="settings_now_playing_section">In riproduzione</string>
+    <string name="settings_preview_caption">Anteprima</string>
+    <string name="settings_preview_player_description">Anteprima del player con queste impostazioni</string>
+    <string name="settings_preview_hide">Nascondi anteprima</string>
+    <string name="settings_preview_show">Mostra anteprima</string>
+    <string name="settings_preview_sample_title">Brano di esempio</string>
+    <string name="settings_preview_sample_artist">Melo</string>
+    <string name="settings_preview_page_description">Una pagina Libreria con queste impostazioni</string>
+    <string name="settings_preview_home_description">La Home con queste impostazioni di Speed Dial e della barra delle schede</string>
     <string name="settings_player_artwork_gradient_title">Sfumatura copertina del lettore</string>
     <string name="settings_player_artwork_gradient_subtitle">Fondi i colori della copertina dietro il lettore</string>
     <string name="settings_player_backdrop_title">Sfondo del lettore</string>

@@ -337,6 +337,14 @@
     <string name="settings_lyrics_screen_section">Songtext-Ansicht</string>
     <string name="settings_navigation_bar_section">Navigationsleiste</string>
     <string name="settings_now_playing_section">Aktuelle Wiedergabe</string>
+    <string name="settings_preview_caption">Vorschau</string>
+    <string name="settings_preview_player_description">Vorschau des Players mit diesen Einstellungen</string>
+    <string name="settings_preview_hide">Vorschau ausblenden</string>
+    <string name="settings_preview_show">Vorschau einblenden</string>
+    <string name="settings_preview_sample_title">Beispielsong</string>
+    <string name="settings_preview_sample_artist">Melo</string>
+    <string name="settings_preview_page_description">Eine Bibliotheksseite mit diesen Einstellungen</string>
+    <string name="settings_preview_home_description">Die Startseite mit diesen Speed-Dial- und Tableisten-Einstellungen</string>
     <string name="settings_player_artwork_gradient_title">Cover-Farbverlauf im Player</string>
     <string name="settings_player_artwork_gradient_subtitle">Mischt die Farben des Covers hinter dem Player</string>
     <string name="settings_player_backdrop_title">Player-Hintergrund</string>

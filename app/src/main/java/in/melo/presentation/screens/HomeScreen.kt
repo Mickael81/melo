@@ -1489,7 +1489,7 @@ private fun Modifier.pullUnderChips(by: androidx.compose.ui.unit.Dp): Modifier =
 }
 
 /** The names Home's dials are saved under for the next launch. */
-private const val SAVED_SPEED_DIAL = "speed"
+internal const val SAVED_SPEED_DIAL = "speed"
 private const val SAVED_MIXES_DIAL = "mixes"
 
 /** Which page of Home the large title names. */

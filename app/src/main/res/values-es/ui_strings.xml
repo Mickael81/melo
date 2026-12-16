@@ -339,6 +339,14 @@
     <string name="settings_lyrics_screen_section">Pantalla de letras</string>
     <string name="settings_navigation_bar_section">Barra de navegación</string>
     <string name="settings_now_playing_section">Sonando ahora</string>
+    <string name="settings_preview_caption">Vista previa</string>
+    <string name="settings_preview_player_description">Vista previa del reproductor con estos ajustes</string>
+    <string name="settings_preview_hide">Ocultar vista previa</string>
+    <string name="settings_preview_show">Mostrar vista previa</string>
+    <string name="settings_preview_sample_title">Canción de ejemplo</string>
+    <string name="settings_preview_sample_artist">Melo</string>
+    <string name="settings_preview_page_description">Una página de Biblioteca con estos ajustes</string>
+    <string name="settings_preview_home_description">Inicio con estos ajustes de Speed Dial y de la barra de pestañas</string>
     <string name="settings_player_artwork_gradient_title">Degradado de portada del reproductor</string>
     <string name="settings_player_artwork_gradient_subtitle">Funde los colores de la portada detrás del reproductor</string>
     <string name="settings_player_backdrop_title">Fondo del reproductor</string>

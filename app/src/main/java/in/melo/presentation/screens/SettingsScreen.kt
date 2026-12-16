@@ -64,6 +64,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.height
+import `in`.melo.ui.theme.MeloMotion
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -110,7 +121,13 @@ import `in`.melo.ui.theme.MeloLayout
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun SettingsScaffold(title: String, navController: NavHostController, content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsScaffold(
+    title: String,
+    navController: NavHostController,
+    /** Held under the top bar while the rows scroll under it: a page's live preview. Not shown in a search. */
+    pinned: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     // In a search every page lays out on the settings page itself, under its title, with only what matched.
     if (LocalSettingsFilter.current != null) {
         SettingsMatchScope(title) {
@@ -124,6 +141,8 @@ internal fun SettingsScaffold(title: String, navController: NavHostController, c
         return
     }
     `in`.melo.presentation.components.MeloPageScaffold(
+        // A preview held under the bar keeps its place, so the bar does too.
+        barScrollsAway = pinned == null,
         topBar = {
             MeloTopBar(
                 title = { Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 4.dp)) },
@@ -138,12 +157,20 @@ internal fun SettingsScaffold(title: String, navController: NavHostController, c
             )
         }
     ) { inner ->
+      Column(Modifier.fillMaxSize()) {
+        if (pinned != null) Box(
+            Modifier.fillMaxWidth().padding(top = inner.calculateTopPadding()),
+            contentAlignment = Alignment.TopCenter,
+        ) { pinned() }
         Column(
             Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .weight(1f)
+                .clipToBounds()
                 .verticalScroll(rememberScrollState())
                 // Room for the mini player and the navigation bar under the last item.
-                .padding(PaddingValues(start = MeloLayout.PageGutter, end = MeloLayout.PageGutter, top = inner.calculateTopPadding() + MeloLayout.Space2,
+                .padding(PaddingValues(start = MeloLayout.PageGutter, end = MeloLayout.PageGutter,
+                    top = (if (pinned != null) 0.dp else inner.calculateTopPadding()) + MeloLayout.Space2,
                     bottom = MeloLayout.Space8 + `in`.melo.presentation.components.MiniPlayerHeight +
                         androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -156,8 +183,66 @@ internal fun SettingsScaffold(title: String, navController: NavHostController, c
                 content = content,
             )
         }
+      }
     }
 }
+
+/**
+ * A page's live preview, under a caption that hides and shows it. It takes about a third of the
+ * screen's height, so the rows under it stay in reach; hidden, only the caption is left.
+ */
+@Composable
+internal fun SettingsPreviewPane(caption: String, preview: @Composable (Modifier) -> Unit) {
+    var shown by rememberSaveable { mutableStateOf(true) }
+    val reducedMotion = `in`.melo.presentation.utils.LocalReducedMotion.current
+    val height = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * PREVIEW_SCREEN_SHARE).dp
+    val shape = RoundedCornerShape(MeloLayout.CornerPanel)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .animateContentSize(if (reducedMotion) snap() else tween(MeloMotion.Standard, easing = MeloMotion.Easing)),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(
+            Modifier
+                .readableWidth(MeloLayout.SettingsPageMaxWidth)
+                .clickable(onClickLabel = stringResource(if (shown) R.string.settings_preview_hide else R.string.settings_preview_show)) { shown = !shown }
+                .padding(start = MeloLayout.PageGutter * 2, end = MeloLayout.PageGutter + MeloLayout.Space1, top = MeloLayout.Space2, bottom = MeloLayout.Space2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Set like the page's group headings, so it reads as one of them.
+            val material = `in`.melo.ui.theme.isMaterialDesign()
+            val brutal = `in`.melo.ui.theme.isBrutalDesign()
+            Text(
+                if (material) caption else caption.uppercase(),
+                style = if (material) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium,
+                fontWeight = if (material) null else if (brutal) FontWeight.Bold else FontWeight.Medium,
+                letterSpacing = if (material) androidx.compose.ui.unit.TextUnit.Unspecified else 0.6.sp,
+                color = when {
+                    material -> MaterialTheme.colorScheme.primary
+                    brutal -> MaterialTheme.colorScheme.onSurface
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            Icon(
+                if (shown) MeloIcons.KeyboardArrowUp else MeloIcons.KeyboardArrowDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (shown) preview(
+            Modifier
+                .padding(bottom = MeloLayout.Space2)
+                .height(height)
+                .clip(shape)
+                .border(MeloLayout.Hairline, MaterialTheme.colorScheme.outlineVariant, shape)
+        )
+    }
+}
+
+/** The share of the screen's height a settings preview takes. */
+private const val PREVIEW_SCREEN_SHARE = 0.36f
 
 @Composable
 private fun CategoryRow(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
@@ -364,7 +449,16 @@ private fun AppearanceSettings(model: MeloModel, navController: NavHostControlle
     val ui = model.ui
     val s by ui.settings.collectAsStateWithLifecycle()
     val update = ui::updateSettings
-    SettingsScaffold(stringResource(R.string.settings_category_appearance_title), navController) {
+    SettingsScaffold(
+        stringResource(R.string.settings_category_appearance_title),
+        navController,
+        // A page as the theme, style and list settings draw it, kept in view while they are changed.
+        pinned = {
+            SettingsPreviewPane(stringResource(R.string.settings_preview_caption)) { modifier ->
+                PageSettingsPreview(model, s, navController, PagePreviewBody.TRACKS, modifier)
+            }
+        },
+    ) {
         SettingsSection(
             title = stringResource(R.string.settings_app_icon_title),
             footer = stringResource(R.string.settings_app_icon_footer),
@@ -588,7 +682,16 @@ private fun LayoutSettings(model: MeloModel, navController: NavHostController) {
         AppSettings.TAB_LIBRARY to stringResource(R.string.nav_bar_library),
         AppSettings.TAB_PODCASTS to stringResource(if (s.podcastsEnabled) R.string.nav_bar_podcasts else R.string.audiobooks_title),
     )
-    SettingsScaffold(stringResource(R.string.settings_category_layout_title), navController) {
+    SettingsScaffold(
+        stringResource(R.string.settings_category_layout_title),
+        navController,
+        // Home's Speed Dial and the tab bar as these settings lay them out, kept in view while they are changed.
+        pinned = {
+            SettingsPreviewPane(stringResource(R.string.settings_preview_caption)) { modifier ->
+                PageSettingsPreview(model, s, navController, PagePreviewBody.HOME, modifier)
+            }
+        },
+    ) {
         SettingsSection(title = stringResource(R.string.settings_navigation_bar_section)) {
             ThemeSelectorItem(
                 label = stringResource(R.string.settings_default_tab_title),
@@ -706,7 +809,16 @@ private fun SpeedDialSettings(model: MeloModel) {
 private fun PlayerSettings(model: MeloModel, navController: NavHostController) {
     val s by model.ui.settings.collectAsStateWithLifecycle()
     val update = model.ui::updateSettings
-    SettingsScaffold(stringResource(R.string.settings_section_player), navController) {
+    SettingsScaffold(
+        stringResource(R.string.settings_section_player),
+        navController,
+        // The player as these settings draw it, kept in view while they are changed.
+        pinned = {
+            SettingsPreviewPane(stringResource(R.string.settings_preview_caption)) { modifier ->
+                `in`.melo.presentation.components.player.PlayerSettingsPreview(model.ui, s, modifier)
+            }
+        },
+    ) {
         SettingsSection(title = stringResource(R.string.settings_now_playing_section)) {
             val playerColours = DesignSettings.showsPlayerColours(s.designSystem)
             if (playerColours) ThemeSelectorItem(
