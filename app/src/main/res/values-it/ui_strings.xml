@@ -303,6 +303,7 @@
     <string name="settings_app_language_subtitle">Scegli la lingua usata in Melo.</string>
     <string name="settings_app_theme_title">Tema</string>
     <string name="settings_app_theme_subtitle">Usa l\’impostazione di sistema o scegli la modalità chiara o scura.</string>
+    <string name="settings_app_theme_subtitle_vibrant">Usa l\’impostazione di sistema o scegli la modalità chiara o scura. Vivace colora l\’app in base al brano in riproduzione.</string>
     <string name="settings_auto_rotate_patterns_subtitle">Alterna i motivi del collage ogni volta che visiti la Home.</string>
     <string name="settings_auto_rotate_patterns_title">Ruota motivi</string>
     <string name="settings_carousel_style_title">Stile carosello</string>
@@ -607,7 +608,7 @@
     <string name="settings_quick_theme_melo">Melo</string>
     <string name="settings_quick_theme_apple">Apple</string>
     <string name="settings_quick_theme_google">Google</string>
-    <string name="settings_quick_theme_brutalism">Neobrutalismo</string>
+    <string name="settings_quick_theme_brutalism">Brutalista</string>
     <string name="settings_quick_theme_custom">Personalizzato</string>
     <string name="mini_player_connecting_device">Connessione al dispositivo…</string>
     <string name="mini_player_cd_cover">Copertina di %1$s</string>

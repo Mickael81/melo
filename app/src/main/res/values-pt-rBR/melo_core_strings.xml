@@ -826,4 +826,6 @@
     <string name="stats_genres_loading">Buscando gêneros…</string>
     <string name="stats_genres_coverage">Com base em artistas de gênero conhecido: %1$d %% das suas audições</string>
     <string name="stats_bucket_top">Músicas mais ouvidas</string>
+    <string name="settings_faster_skips_title">Pulos mais rápidos</string>
+    <string name="settings_faster_skips_subtitle">Mantém a próxima música carregada para que Próxima a inicie na hora. Usa um segundo player em segundo plano.</string>
 </resources>

@@ -823,4 +823,6 @@
     <string name="stats_genres_loading">Looking up genres…</string>
     <string name="stats_genres_coverage">Based on artists with a known genre: %1$d%% of your listening</string>
     <string name="stats_bucket_top">Top tracks</string>
+    <string name="settings_faster_skips_title">Faster skips</string>
+    <string name="settings_faster_skips_subtitle">Keep the next song loaded so Next starts it at once. Uses a second player in the background.</string>
 </resources>

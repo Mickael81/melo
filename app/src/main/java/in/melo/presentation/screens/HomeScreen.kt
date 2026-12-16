@@ -651,10 +651,14 @@ fun HomeScreen(model: MeloModel, navController: NavHostController, paddingValues
             else (listState.firstVisibleItemScrollOffset / foldPx).coerceIn(0f, 1f)
         }
     }
+    // The fling is made once, but where the speed dial rests changes once the mood chips load:
+    // it reads the current answer, or a Home opened before the chips came would settle the dial
+    // where the chips should be and leave them scrolled away above it.
+    val currentDialRestFor by rememberUpdatedState(dialRestFor)
     val dialFling = remember(listState, decay) {
         DialPageFling(
             listState, decay,
-            restOffsetPx = dialRestFor,
+            restOffsetPx = { key -> currentDialRestFor(key) },
             nextOffsetPx = homeFeedRestPx,
             artistPageFollows = { hasArtistPageState.value },
         )

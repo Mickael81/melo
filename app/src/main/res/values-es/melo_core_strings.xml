@@ -826,4 +826,6 @@
     <string name="stats_genres_loading">Buscando géneros…</string>
     <string name="stats_genres_coverage">Basado en artistas con género conocido: %1$d %% de tu escucha</string>
     <string name="stats_bucket_top">Canciones más escuchadas</string>
+    <string name="settings_faster_skips_title">Saltos más rápidos</string>
+    <string name="settings_faster_skips_subtitle">Mantiene cargada la siguiente canción para que Siguiente la inicie al instante. Usa un segundo reproductor en segundo plano.</string>
 </resources>

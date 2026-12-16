@@ -392,14 +392,14 @@ private fun RhythmSection(s: ListeningSummary) {
                 Row(Modifier.fillMaxWidth()) {
                     DayOfWeek.entries.forEach { day ->
                         Text(
-                            day.getDisplayName(TextStyle.SHORT, Locale.getDefault()), Modifier.weight(1f),
+                            day.getDisplayName(TextStyle.SHORT, currentLocale()), Modifier.weight(1f),
                             fontSize = MeloTextSize.Caption, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1, softWrap = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         )
                     }
                 }
                 Text(
-                    weekday?.let { "${DayOfWeek.of(it + 1).getDisplayName(TextStyle.FULL, Locale.getDefault())} · ${duration(s.weekdayMs[it])}" }
+                    weekday?.let { "${DayOfWeek.of(it + 1).getDisplayName(TextStyle.FULL, currentLocale())} · ${duration(s.weekdayMs[it])}" }
                         ?: stringResource(R.string.stats_tap_hint),
                     fontSize = MeloTextSize.Label, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -449,7 +449,7 @@ private fun RankRow(rank: Int, item: RankedItem, round: Boolean, photo: String? 
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(MeloLayout.Space3),
     ) {
         Text("$rank", fontSize = MeloTextSize.Body, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-        val shape = if (round) CircleShape else RoundedCornerShape(6.dp)
+        val shape = if (round) CircleShape else RoundedCornerShape(MeloLayout.CornerSmall)
         Box(Modifier.size(48.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)) {
             (photo ?: item.artwork)?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         }
@@ -467,14 +467,15 @@ private fun RankRow(rank: Int, item: RankedItem, round: Boolean, photo: String? 
 @Composable
 private fun HabitsSection(s: ListeningSummary) {
     val timeFormat = remember { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT) }
-    val monthFormat = remember { DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault()) }
+    val locale = currentLocale()
+    val monthFormat = remember(locale) { DateTimeFormatter.ofPattern("LLLL yyyy", locale) }
     val none = "–"
     val nightShare = if (s.totalMs > 0) (s.nightMs * 100.0 / s.totalMs).roundToInt() else 0
     Column(verticalArrangement = Arrangement.spacedBy(MeloLayout.Space2)) {
         SectionTitle(R.string.stats_habits)
         TileRow(
             { Tile(stringResource(R.string.stats_peak_hour), s.peakHour?.let { LocalTime.of(it, 0).format(timeFormat) } ?: none, it) },
-            { Tile(stringResource(R.string.stats_busiest_weekday), s.busiestWeekday?.getDisplayName(TextStyle.FULL, Locale.getDefault()) ?: none, it) },
+            { Tile(stringResource(R.string.stats_busiest_weekday), s.busiestWeekday?.getDisplayName(TextStyle.FULL, currentLocale()) ?: none, it) },
         )
         TileRow(
             { Tile(stringResource(R.string.stats_longest_streak), "${s.longestStreak}", it) },
@@ -558,3 +559,7 @@ private fun duration(ms: Long): String {
         else -> stringResource(R.string.stats_duration_m, 0)
     }
 }
+
+/** The app's locale, read so that a language change redraws the names of days and months. */
+@Composable
+private fun currentLocale(): Locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]

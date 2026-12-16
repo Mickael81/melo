@@ -826,4 +826,6 @@
     <string name="stats_genres_loading">Recherche des genres…</string>
     <string name="stats_genres_coverage">Basé sur les artistes dont le genre est connu : %1$d %% de vos écoutes</string>
     <string name="stats_bucket_top">Titres les plus écoutés</string>
+    <string name="settings_faster_skips_title">Passages plus rapides</string>
+    <string name="settings_faster_skips_subtitle">Garde le morceau suivant chargé pour que Suivant le lance aussitôt. Utilise un second lecteur en arrière-plan.</string>
 </resources>

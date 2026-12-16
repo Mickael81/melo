@@ -823,4 +823,6 @@
     <string name="stats_genres_loading">Genres werden gesucht…</string>
     <string name="stats_genres_coverage">Basiert auf Künstlern mit bekanntem Genre: %1$d %% deines Hörens</string>
     <string name="stats_bucket_top">Top-Titel</string>
+    <string name="settings_faster_skips_title">Schnelleres Überspringen</string>
+    <string name="settings_faster_skips_subtitle">Hält den nächsten Song geladen, damit Weiter ihn sofort startet. Nutzt einen zweiten Player im Hintergrund.</string>
 </resources>

@@ -822,7 +822,7 @@ class MeloPlaybackService : MediaLibraryService() {
             },
             loudnessGain = { id -> loudnessGains[id] ?: 1f },
             onMixPositionJump = { wrapped -> (facade?.current as? MixSessionPlayer)?.announceMixPosition(wrapped) },
-            skipWarmEnabled = { SettingsStore.get(this).settings.value.preloadUpcomingTracks },
+            skipWarmEnabled = { SettingsStore.get(this).settings.value.let { it.fasterSkips && it.preloadUpcomingTracks } },
             playsFromDevice = ::playsFromDevice,
         )
     }

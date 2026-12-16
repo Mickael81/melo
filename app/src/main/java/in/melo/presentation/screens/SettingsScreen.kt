@@ -371,7 +371,7 @@ private fun AppearanceSettings(model: MeloModel, navController: NavHostControlle
         ) { SettingsSearchable { AppIconPicker() } }
         SettingsSection(title = stringResource(R.string.settings_section_theme)) {
             // Quick Themes: one tap sets the theme, style, tiles, tab bar and
-            // player look together. Changing any of them afterwards shows Custom.
+            // player look together. Changing any of them but the Theme afterwards shows Custom.
             val quickTheme = `in`.melo.data.preferences.QuickThemes.matching(s)
             val quickOptions = buildMap {
                 put(`in`.melo.data.preferences.QuickTheme.MELO.key, stringResource(R.string.settings_quick_theme_melo))
@@ -392,16 +392,20 @@ private fun AppearanceSettings(model: MeloModel, navController: NavHostControlle
                 },
                 leadingIcon = { Icon(MeloIcons.ColorPalette, null, tint = MaterialTheme.colorScheme.secondary) },
             )
+            val themeModes = DesignSettings.themeModes(s.designSystem)
             ThemeSelectorItem(
                 label = stringResource(R.string.settings_app_theme_title),
-                description = stringResource(R.string.settings_app_theme_subtitle),
+                description = stringResource(
+                    if (AppSettings.THEME_VIBRANT in themeModes) R.string.settings_app_theme_subtitle_vibrant
+                    else R.string.settings_app_theme_subtitle,
+                ),
                 options = mapOf(
                     AppSettings.THEME_SYSTEM to stringResource(R.string.settings_language_system),
                     AppSettings.THEME_LIGHT to stringResource(R.string.settings_theme_light),
                     AppSettings.THEME_DARK to stringResource(R.string.settings_theme_dark),
                     AppSettings.THEME_VIBRANT to stringResource(R.string.settings_theme_vibrant),
-                ),
-                selectedKey = s.themeMode,
+                ).filterKeys { it in themeModes },
+                selectedKey = DesignSettings.shownThemeMode(s.themeMode, s.designSystem),
                 onSelectionChanged = { key -> update { it.copy(themeMode = key) } },
                 leadingIcon = { Icon(MeloIcons.LightMode, null, tint = MaterialTheme.colorScheme.secondary) },
             )
@@ -535,7 +539,7 @@ private fun navTabIcon(tab: String): Int = when (tab) {
     else -> R.drawable.rounded_home_24
 }
 
-/** What is left: haptics, what a swipe on a track does, and search. */
+/** What is left: haptics, faster skips, what a swipe on a track does, and search. */
 @Composable
 private fun MiscSettings(model: MeloModel, navController: NavHostController) {
     val s by model.ui.settings.collectAsStateWithLifecycle()
@@ -543,6 +547,7 @@ private fun MiscSettings(model: MeloModel, navController: NavHostController) {
     SettingsScaffold(stringResource(R.string.settings_category_misc_title), navController) {
         SettingsSection(title = null) {
             SwitchSettingItem(stringResource(R.string.settings_haptic_feedback_title), stringResource(R.string.settings_haptic_feedback_subtitle), s.hapticsEnabled, { v -> update { it.copy(hapticsEnabled = v) } }, leadingIcon = { Icon(MeloIcons.Vibration, null, tint = MaterialTheme.colorScheme.secondary) })
+            SwitchSettingItem(stringResource(R.string.settings_faster_skips_title), stringResource(R.string.settings_faster_skips_subtitle), s.fasterSkips, { v -> update { it.copy(fasterSkips = v) } }, leadingIcon = { Icon(MeloIcons.SkipNext, null, tint = MaterialTheme.colorScheme.secondary) })
         }
         SettingsSection(title = stringResource(R.string.settings_section_track_swipes)) {
             val swipeOptions = mapOf(
