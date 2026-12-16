@@ -521,6 +521,17 @@ fun HomeScreen(model: MeloModel, navController: NavHostController, paddingValues
         listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
     }
     LaunchedEffect(chipsInList) { if (atTopBeforeChipsMoved) listState.scrollToItem(0) }
+    // Home fills in a piece at a time, and a row added above the one at the top (the loading
+    // shelf, then the mood chips and Speed Dial) would push the page down by its height: the list
+    // keeps the row it showed where it was. Until the list is scrolled away from its top, it is
+    // held there, so the page opens on the chips whatever order its parts arrive in.
+    var keepHomeTop by remember { mutableStateOf(true) }
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.isScrollInProgress }.collect { scrolling ->
+            keepHomeTop = !scrolling && listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+        }
+    }
+    if (keepHomeTop && !listState.isScrollInProgress) listState.requestScrollToItem(0)
     val selectHomeCategory: (YouTubeHomeChip) -> Unit = { chip ->
         model.selectYouTubeHomeCategory(chip)
         homeScope.launch { listState.animateScrollToItem(0) }
