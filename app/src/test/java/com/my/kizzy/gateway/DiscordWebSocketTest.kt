@@ -193,9 +193,23 @@ class DiscordWebSocketTest {
         assertNotNull(gateway.nextConnection(3_000))
     }
 
+    @Test fun aSocketThatClosesBeforeReadyBacksOff() {
+        // The backoff used to reset as soon as a socket opened, so a gateway that
+        // accepted and then closed before READY was redialled every second forever.
+        val socket = socket(FAST.copy(initialReconnectDelayMs = 100, maxReconnectDelayMs = 2_000))
+        socket.connect()
+        val openedAt = mutableListOf<Long>()
+        repeat(4) {
+            val connection = assertNotNull(gateway.nextConnection(5_000))
+            openedAt += System.nanoTime() / 1_000_000
+            connection.closeWith(1000)
+        }
+        val gaps = openedAt.zipWithNext { a, b -> b - a }
+        assertTrue("the wait did not grow: $gaps", gaps.last() > gaps.first() * 2)
+    }
+
     @Test fun anUnansweredHeartbeatReconnects() {
-        // Dropping a socket used to end the connection loop with it: the watchdog's
-        // own cancellation was rethrown, and nothing redialled until the next push.
+        // The watchdog drops a socket whose heartbeats go unanswered; the loop must dial again.
         val socket = socket()
         gateway.autoAck = false
         openSession(socket, interval = 150)

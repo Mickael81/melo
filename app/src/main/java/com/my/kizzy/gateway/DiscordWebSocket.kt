@@ -305,10 +305,10 @@ open class DiscordWebSocket(
                 closeCode = reason?.code?.toInt()
                 logger.warning("Gateway: closed with code ${reason?.code}")
             } catch (cancellation: CancellationException) {
-                // Dropping a socket cancels the session, and its frame channel then
-                // throws a CancellationException that is not ours: rethrowing it
-                // ended this loop, so a watchdog drop left nothing to reconnect.
-                // Only a cancellation of this coroutine itself stops the loop.
+                // Dropping a socket cancels the session. If that cancellation
+                // surfaces here it is the socket's, not ours, and rethrowing it
+                // would end this loop with nothing left to reconnect. Only a
+                // cancellation of this coroutine itself stops the loop.
                 currentCoroutineContext().ensureActive()
                 logger.info("Gateway: socket dropped")
             } catch (e: Exception) {
