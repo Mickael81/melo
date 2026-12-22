@@ -87,6 +87,8 @@ class MeloPlaybackService : MediaLibraryService() {
     private fun spareLoudness() = if (activeFilter === transitionFilterA) loudnessB else loudnessA
     private var discord: DiscordPresence? = null
     private var scrobbling: Scrobbling? = null
+    private var listeningRecorder: ListeningRecorder? = null
+    private var carLyrics: CarLyrics? = null
     private var upgrader: LosslessUpgrader? = null
     private var together: `in`.melo.together.TogetherSync? = null
     // A failure in one of the service's side tasks (read-ahead, recovery, routing) is reported and
@@ -282,6 +284,7 @@ class MeloPlaybackService : MediaLibraryService() {
         behavior = PlaybackBehavior(this, player).also { it.start() }
         discord = DiscordPresence(this, player, effectsScope).also { it.start() }
         scrobbling = Scrobbling(this, player, effectsScope).also { it.start() }
+        listeningRecorder = ListeningRecorder(this, player, effectsScope).also { it.start() }
         // A Spotify track's YouTube match is known only once it plays, so READY is listened to as well.
         // A skip or a track running into the next keeps playing throughout: the transition is heard too.
         player.addListener(object : androidx.media3.common.Player.Listener {
@@ -333,6 +336,10 @@ class MeloPlaybackService : MediaLibraryService() {
         seedLastQueueIfEmpty(this, player)
         val car = AutoLibrary(this, effectsScope)
         mediaSession = MediaLibrarySession.Builder(this, player, car).setSessionActivity(intent).build().also(car::attach)
+        carLyrics = CarLyrics(this, player, effectsScope).also { lyrics ->
+            car.onCarPresence = lyrics::setCarConnected
+            lyrics.start()
+        }
         // A Together room follows or publishes this player for as long as the service runs.
         `in`.melo.together.Together.init(this)
         together = `in`.melo.together.TogetherSync(this, effectsScope) { facade }.also { it.start() }
@@ -820,7 +827,7 @@ class MeloPlaybackService : MediaLibraryService() {
             },
             loudnessGain = { id -> loudnessGains[id] ?: 1f },
             onMixPositionJump = { wrapped -> (facade?.current as? MixSessionPlayer)?.announceMixPosition(wrapped) },
-            skipWarmEnabled = { SettingsStore.get(this).settings.value.preloadUpcomingTracks },
+            skipWarmEnabled = { SettingsStore.get(this).settings.value.let { it.fasterSkips && it.preloadUpcomingTracks } },
             playsFromDevice = ::playsFromDevice,
         )
     }
@@ -852,6 +859,8 @@ class MeloPlaybackService : MediaLibraryService() {
         recovery?.close(); recovery = null
         discord?.close(); discord = null
         scrobbling?.close(); scrobbling = null
+        listeningRecorder?.close(); listeningRecorder = null
+        carLyrics?.close(); carLyrics = null
         upgrader?.close(); upgrader = null
         together?.stop(); together = null
         effectsScope.cancel()

@@ -15,7 +15,7 @@ A native YouTube Music client for Android, with Spotify for your library, playli
 [![License](https://img.shields.io/badge/license-GPL--3.0-8FE3BC?style=for-the-badge&labelColor=0B0B0C)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join_us-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=0B0B0C)](https://discord.gg/h3Hzk4seXj)
 
-[**How it works**](#how-it-works) · [**Download**](#download) · [**Screenshots**](#screenshots) · [**Features**](#features) · [**Support**](#support) · [**Contribute**](#contribute) · [**Credits**](#credits) · [**Legal**](#disclaimer-and-legal)
+[**Website**](https://melo.aarushsagar.com) · [**How it works**](#how-it-works) · [**Download**](#download) · [**Screenshots**](#screenshots) · [**Features**](#features) · [**Support**](#support) · [**Contribute**](#contribute) · [**Credits**](#credits) · [**Legal**](#disclaimer-and-legal)
 
 <br />
 
@@ -214,6 +214,7 @@ Bug reports, device testing, documentation and code are all welcome. Start with 
 ## Credits
 
 - [BitChord](https://github.com/kushagrasinghx/BitChord) — inspiration and adapted features, including the Listen Together server behind Melo Together (GPL v3).
+- [Dial](https://github.com/shteeeb/Dial) by shteeeb — adapted interface motion and themes: the press highlight, menus that grow out of their button, tile-to-page zoom, tab fade-through, light and dark crossfade, Quick Themes and the Vibrant theme (GPL v3).
 - Mornye — bit-perfect USB and AAudio exclusive output (LGPL v3), built on [libusb](https://libusb.info) (LGPL v2.1) and [Oboe](https://github.com/google/oboe) (Apache 2.0).
 - Orchard by SFG545 and AutoMix by David Finnegan — AutoMix's audio engine (AGPL v3), with [Beat This!](https://github.com/CPJKU/beat_this), [open-unmix](https://github.com/sigsep/open-unmix-pytorch), [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) and [ONNX Runtime](https://onnxruntime.ai).
 - [Resona](https://github.com/code-saksham-hash/Resona) — YouTube Music integration.

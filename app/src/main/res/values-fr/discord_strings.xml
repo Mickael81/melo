@@ -36,6 +36,10 @@
     <string name="discord_token_rejected">Discord a rejeté ce jeton.</string>
     <string name="discord_status_dialog_message">Ce que votre compte affiche lorsque la présence est active.</string>
     <string name="discord_activity_dialog_message">Le verbe affiché au-dessus de la fiche.</string>
+    <string name="discord_token_rejected">Discord a refusé ce jeton.</string>
+    <string name="discord_sign_in_expired">Discord n’accepte plus cette connexion : votre profil n’affiche plus rien de Melo. Déconnectez-vous puis reconnectez-vous.</string>
+    <string name="discord_status_dialog_message">Ce que votre compte affiche pendant la présence.</string>
+    <string name="discord_activity_dialog_message">Le verbe affiché au-dessus de la carte.</string>
     <string name="discord_activity_name_message">Ce qui suit le verbe sur le profil. Laissez vide pour utiliser %1$s.</string>
     <string name="discord_button_variables">{song_name}, {artist_name} et {album_name} sont remplacés par le titre actuel.</string>
     <string name="discord_status_online">En ligne</string>
